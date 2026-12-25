@@ -23,8 +23,9 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) =>
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   // Pages come from the network first so an update shows up on the next visit. Everything else has a hashed name.
-  if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(() => caches.match('./')));
-  else e.respondWith(caches.match(e.request).then((hit) => hit ?? fetch(e.request)));
+  // Many hosts answer with Vary: Origin, which would make every script miss the cache.
+  if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(() => caches.match('./', { ignoreVary: true })));
+  else e.respondWith(caches.match(e.request, { ignoreVary: true }).then((hit) => hit ?? fetch(e.request)));
 });
 `);
     },
