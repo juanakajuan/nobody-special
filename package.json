@@ -4,9 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sounds": "tsx tools/sounds.ts",
+    "predev": "npm run --silent sounds",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "prebuild": "npm run --silent sounds",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "balance": "tsx tools/balance.ts",

@@ -7,7 +7,8 @@ step() { printf '\n== %s\n' "$1"; }
 
 [[ -z $(git status --porcelain) ]] || { echo 'Commit your changes first, so every build online can be traced to a commit.'; git status --short; exit 1; }
 [[ $(git branch --show-current) == master ]] || { echo 'Switch to master first. That is the branch players get.'; exit 1; }
-[[ -f public/audio/reveal.mp3 ]] || { echo 'public/audio is missing. The sounds are not in git (see README), so deploy from a computer that has them.'; exit 1; }
+npm run --silent sounds
+[[ -f public/audio/reveal.mp3 ]] || { echo 'The sounds are missing, and players would get a silent game. Not deploying.'; exit 1; }
 npx cf auth whoami >/dev/null 2>&1 || { echo 'Not signed in to Cloudflare. Run: npx cf auth login'; exit 1; }
 
 step 'Checking types and running tests'

@@ -33,8 +33,10 @@ That runs the checks, pushes to GitHub, uploads to Cloudflare and waits until th
 it the next time they open or reload the page, and their saves are kept. The build is shown in the game under Credits. To undo a
 release, `git revert` it and deploy again. The first time on a new computer, sign in with `npx cf auth login`.
 
-The sounds are not in this repository, because ElevenLabs lets them ship inside the game but not as loose files. Without
-`public/audio` the game runs silent.
+The sounds are not in this repository, because ElevenLabs lets them ship inside the game but not as loose files. You do not
+need to do anything about it: `npm run dev`, `build` and `deploy` fetch them when they are missing, from the main checkout in a
+worktree and from the live game in a fresh clone. To add or change a sound, put it in `public/audio` of the main checkout
+and deploy from there.
 
 | | Keyboard | Gamepad | Touch |
 |---|---|---|---|
