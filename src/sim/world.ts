@@ -10,7 +10,7 @@ import { EnemyPool, EState, MAX_ENEMIES, PickupPool, ShotPool, ZonePool } from '
 import { Rng } from './rng';
 import { updateBosses, type BossBrain } from './bosses';
 import { updateCalls, type CallState } from './calls';
-import { offerFavours, openChest, rollDraft, type ChestResult, type DraftCard } from './draft';
+import { offerFavours, openChest, canDraft, rollDraft, type ChestResult, type DraftCard } from './draft';
 import { updateDirector } from './director';
 import { updateEnemies } from './enemies';
 import { castPower, updatePowers, updateShots, updateZones } from './powers';
@@ -172,6 +172,10 @@ export class World {
   endless = false;
   act = 0;
   pendingLevels = 0;
+  /** Share of incoming damage taken. May change mid-night. */
+  assist: number;
+  /** What the player's screen shows, in metres from the hero. Nobody should appear inside it. Zero without a screen. */
+  sight = { x: 0, up: 0, down: 0 };
   pendingFavours = 0;
   pendingChests = 0;
   draft: DraftCard[] = [];
@@ -217,6 +221,7 @@ export class World {
   private bufAt = 0;
 
   constructor(readonly cfg: RunConfig) {
+    this.assist = cfg.assist ?? 1;
     this.rng = new Rng(cfg.seed);
     this.draftRng = new Rng(cfg.seed ^ 0x5bd1e995);
     this.stage = STAGES[cfg.stage];
@@ -694,7 +699,7 @@ export class World {
       if (ff?.evolved) this.blasts.push({ x: h.x, y: h.y, r: 5 * this.stats.area, dmg: ff.params.dmg * 6, src: 'forcefield', delay: 0, knock: 12, freeze: 0, ambush: false });
       return;
     }
-    let dmg = Math.max(1, raw * (this.cfg.assist ?? 1) * (this.has('glasscannon') ? 1.35 : 1) - this.stats.armor);
+    let dmg = Math.max(1, raw * this.assist * (this.has('glasscannon') ? 1.35 : 1) - this.stats.armor);
     if (dmg >= h.hp && this.has('insurance') && this.insuranceT <= 0) {
       this.insuranceT = 90;
       dmg = Math.max(0, h.hp - 1);
@@ -790,12 +795,14 @@ export class World {
     const over = this.endless ? Math.pow(1.35, Math.max(0, (this.time - NIGHT) / 60)) : 1;
     const elite = opts.elite === true;
     const curve = hpCurve(m);
-    const hp = def.hp * curve * this.stage.threat * this.rank.hp * over * (opts.hpMult ?? 1) * (elite ? 9 : 1) * (1 + this.stats.curse);
+    // A hard district starts out gentler and shows its full weight by three in the morning.
+    const threat = 1 + (this.stage.threat - 1) * Math.min(1, 0.3 + m * 0.07);
+    const hp = def.hp * curve * threat * this.rank.hp * over * (opts.hpMult ?? 1) * (elite ? 9 : 1) * (1 + this.stats.curse);
     const b = this.clamp(x, y, def.radius);
     e.x[i] = e.px[i] = b.x;
     e.y[i] = e.py[i] = b.y;
     e.hp[i] = e.maxHp[i] = hp;
-    e.dmg[i] = def.dmg * (0.85 + m * 0.055) * (0.65 + this.stage.threat * 0.35) * this.rank.dmg * Math.sqrt(over) * (elite ? 1.4 : 1);
+    e.dmg[i] = def.dmg * (0.85 + m * 0.055) * (0.65 + threat * 0.35) * this.rank.dmg * Math.sqrt(over) * (elite ? 1.4 : 1);
     e.speed[i] = def.speed * (1 + Math.min(0.28, m * 0.02)) * this.rank.speed * this.rng.range(0.9, 1.1) * (elite ? 1.08 : 1);
     e.scale[i] = elite ? 1.55 : this.rng.range(0.94, 1.08);
     e.radius[i] = def.radius * (elite ? 1.45 : 1);
@@ -949,6 +956,13 @@ export class World {
       this.favourOffer = offerFavours(this);
       if (this.favourOffer.length > 0) this.phase = 'favour';
     } else if (this.pendingLevels > 0) {
+      if (!canDraft(this)) {
+        // Nothing left to learn: pay it out instead of stopping the night to ask.
+        this.tally.wages += this.pendingLevels * (15 + Math.round(this.minutes * 2)) * this.wageRate();
+        this.heal(20 * this.pendingLevels);
+        this.pendingLevels = 0;
+        return;
+      }
       this.pendingLevels--;
       this.draft = rollDraft(this);
       this.phase = 'draft';
@@ -1270,7 +1284,7 @@ const NONE: StatMods = {};
 const FAVOUR_MODS = (f: FavourId): StatMods => FAVOURS[f].mods ?? NONE;
 
 /** Enemy health over the night, in minutes. Boss health divides this back out. */
-export const hpCurve = (m: number): number => 1 + 0.1 * m + 0.058 * m * m;
+export const hpCurve = (m: number): number => 1 + 0.1 * m + 0.054 * m * m;
 
 export function xpFor(level: number): number {
   if (level < 20) return 1 + level * 5 + Math.min(3, level - 1);

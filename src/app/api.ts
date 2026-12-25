@@ -35,6 +35,8 @@ export interface App {
   readonly world: ReadonlySignal<World | null>;
   /** Changes whenever `world.phase` or the open draft, favour or chest changes. Read it to re-render overlays. */
   readonly beat: ReadonlySignal<number>;
+  /** After a win: the villain has finished falling and the dawn sheet may come up. */
+  readonly dawn: ReadonlySignal<boolean>;
   readonly paused: Signal<boolean>;
   /** Set when a night ends and the clock-out sheet should show. In a win this is null until the player goes home. */
   readonly outcome: ReadonlySignal<RunOutcome | null>;

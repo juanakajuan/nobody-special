@@ -76,8 +76,8 @@ export const POWERS: Readonly<Record<PowerId, PowerDef>> = {
   },
   quiet: {
     id: 'quiet', name: 'Quiet, Please', kind: 'Area', text: 'A wall of silence rolls towards the nearest enemy.',
-    base: p(18, 1.7, 5.0, 1, 0, 1.15, 0, 7),
-    levels: [{ dmg: 5 }, { area: 0.6 }, { dur: 0.25 }, { dmg: 7 }, { cd: -0.3 }, { area: 0.8, dmg: 6 }],
+    base: p(22, 1.55, 5.4, 1, 0, 1.15, 0, 8),
+    levels: [{ dmg: 7 }, { area: 0.6 }, { dur: 0.25 }, { dmg: 9 }, { cd: -0.3 }, { area: 0.8, dmg: 8 }],
     evo: { name: 'Pin Drop', gear: 'librarycard', text: 'Goes off in a full circle and finishes weakened enemies.', params: { dmg: 12, area: 0.6, dur: 5 } },
   },
   substitute: {

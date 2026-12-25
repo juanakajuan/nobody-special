@@ -16,22 +16,26 @@ export class InputHub {
   private padAxis = { x: 0, y: 0 };
   private repeat = 0;
   private padIndex = -1;
+  /** Held since before the menu came up. Their repeats must not steer it. */
+  private readonly held = new Set<string>();
   /** While set, the next key goes here instead of the game (for rebinding). */
   capture: ((code: string) => void) | null = null;
 
   constructor(private readonly keys: () => Settings['keys'], private readonly inRun: () => boolean, private readonly onPause: () => void) {
     addEventListener('keydown', (e) => this.key(e));
-    addEventListener('keyup', (e) => this.down.delete(e.code));
+    addEventListener('keyup', (e) => { this.down.delete(e.code); this.held.delete(e.code); });
     addEventListener('blur', () => this.release());
     addEventListener('pointerdown', (e) => { this.device.value = e.pointerType === 'mouse' ? 'keyboard' : 'touch'; }, { passive: true, capture: true });
   }
   /** Forget taps and the stick, but not keys still held: you keep walking after picking a card. */
   settle(): void {
+    for (const k of this.down) this.held.add(k);
     this.touch = { x: 0, y: 0 };
     this.maskQueued = false;
   }
   release(): void {
     this.down.clear();
+    this.held.clear();
     this.touch = { x: 0, y: 0 };
     this.maskQueued = false;
   }
@@ -67,10 +71,10 @@ export class InputHub {
     }
     const map: Partial<Record<string, Nav>> = {
       ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
-      Enter: 'ok', Space: 'ok', Escape: 'back', Backspace: 'back', KeyQ: 'tabLeft', KeyE: 'tabRight', KeyR: 'alt1', KeyX: 'alt2',
+      Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', Escape: 'back', Backspace: 'back', KeyQ: 'tabLeft', KeyE: 'tabRight', KeyR: 'alt1', KeyX: 'alt2',
     };
     const n = map[e.code] ?? (!e.repeat && this.is('pause', e.code) ? 'back' : undefined);
-    if (!n) return;
+    if (!n || (e.repeat && this.held.has(e.code))) return;
     // A focused slider keeps its own left and right keys.
     if (e.target instanceof HTMLInputElement && e.target.type === 'range' && (n === 'left' || n === 'right') && e.code.startsWith('Arrow')) return;
     if (e.repeat && (n === 'ok' || n === 'back')) return;

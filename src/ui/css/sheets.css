@@ -65,7 +65,7 @@
 /* Clocking out: a punched time card, a payslip, and what it was spent on. */
 .over.payday { justify-content: flex-start; gap: 1rem; padding-block: calc(1.4rem + var(--st)) calc(1.1rem + var(--sb)); }
 .pay-cols { flex: 1; min-height: 0; width: 100%; max-width: 76rem; display: grid; grid-template: auto minmax(0, 1fr) / 24rem minmax(0, 1fr) minmax(0, 20rem); gap: 1.2rem 1.4rem; padding: 0.2rem 0.5rem 0.7rem 0.2rem; }
-.pay-cols:not(:has(.fresh, .open-rank)) { align-content: center; grid-template-rows: auto auto; }
+.pay-cols:not(:has(.fresh, .open-rank)) { align-content: safe center; grid-template-rows: auto auto; }
 .punchcard { position: relative; grid-column: 1 / -1; background: var(--manila); display: grid; grid-template-columns: 7rem 1fr auto auto; align-items: center; gap: 1.6rem; padding: 0.8rem 2.4rem 0.8rem 2.3rem; clip-path: polygon(0 0, calc(100% - 1.8rem) 0, 100% 1.8rem, 100% 100%, 0 100%); }
 .punchcard::before { content: ''; position: absolute; left: 0.8rem; top: 0.9rem; bottom: 0.9rem; border-left: 0.6rem dotted var(--ink-2); }
 .punchcard figure { width: 7rem; height: 7rem; }
@@ -126,6 +126,13 @@
 [data-form='tall'] .punches div { padding-inline: 0.8rem; }
 [data-form='tall'] .punches dd { font-size: 1.15rem; }
 [data-form='tall'] .punchcard .stamp { position: absolute; left: 1.15rem; top: 4.5rem; font-size: 0.82rem; background: var(--manila); }
+/* On a phone, what you just earned comes before the paperwork. */
+[data-form='short'] .pay-cols:has(.fresh, .open-rank) .payslip { grid-area: 2 / 1 / 4 / 2; }
+[data-form='short'] .pay-cols:has(.fresh, .open-rank) .after { grid-area: 2 / 2; grid-template-columns: 1fr; }
+[data-form='short'] .pay-cols:has(.fresh, .open-rank) .fresh { order: -1; grid-template-columns: 1fr; }
+[data-form='short'] .pay-cols:has(.fresh, .open-rank) .work { grid-area: 3 / 2; }
+[data-form='tall'] .pay-cols:has(.fresh, .open-rank) .after { grid-row: 2; }
+[data-form='tall'] .pay-cols:has(.fresh, .open-rank) :is(.fresh, .open-rank) { order: -1; }
 [data-form='tall'] .pay-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
 [data-form='tall'] .pay-btns .btn { padding-inline: 0.4rem; font-size: 0.95rem; }
 [data-form='tall'] .pay-btns .ico { display: none; }

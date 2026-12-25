@@ -15,12 +15,14 @@ function Row({ name, note, children }: { name: string; note?: string | undefined
   return <div class="field"><div class="field-t"><b>{name}</b>{note && <small>{note}</small>}</div>{children}</div>;
 }
 
-function Slide({ k, name, note, min, max, step, text }: { k: NumKey; name: string; note?: string; min: number; max: number; step: number; text: (v: number) => string }) {
+function Slide({ k, name, note, min, max, step, text, late = false }: { /** Apply when let go, for a value that moves the slider itself. */ late?: boolean; k: NumKey; name: string; note?: string; min: number; max: number; step: number; text: (v: number) => string }) {
   const app = useApp();
-  const v = app.profile.value.settings[k];
+  const [held, hold] = useState<number | null>(null);
+  const v = held ?? app.profile.value.settings[k];
   const el = useRef<HTMLDivElement>(null);
+  const snap = (raw: number): number => Math.round(Math.min(max, Math.max(min, Math.round(raw / step) * step)) * 1000) / 1000;
   const set = (raw: number): void => {
-    const next = Math.round(Math.min(max, Math.max(min, Math.round(raw / step) * step)) * 1000) / 1000;
+    const next = snap(raw);
     if (next === app.profile.value.settings[k]) return;
     app.setSettings({ [k]: next });
     app.sound('move');
@@ -28,12 +30,15 @@ function Slide({ k, name, note, min, max, step, text }: { k: NumKey; name: strin
   useEffect(() => { if (el.current) setAdjuster(el.current, (by) => set(app.profile.value.settings[k] + by * step)); }, []);
   const drag = (e: PointerEvent): void => {
     const box = el.current?.querySelector('.rail')?.getBoundingClientRect();
-    if (box) set(min + ((e.clientX - box.left) / box.width) * (max - min));
+    if (!box) return;
+    const to = min + ((e.clientX - box.left) / box.width) * (max - min);
+    if (late) hold(snap(to)); else set(to);
   };
+  const drop = (): void => { if (held !== null) { set(held); hold(null); } };
   return (
     <Row name={name} note={note}>
       <div ref={el} class="slide" role="slider" tabIndex={0} aria-label={name} aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-valuetext={text(v)}
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) drag(e); }}>
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) drag(e); }} onPointerUp={drop} onPointerCancel={drop}>
         <span class="rail"><i style={{ width: `${((v - min) / (max - min)) * 100}%` }} /></span>
         <output>{text(v)}</output>
       </div>
@@ -167,7 +172,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
             <Flag k="vibration" name="Vibration" />
           </>}
           {tab === 'comfort' && <>
-            <Slide k="uiScale" name="Text and button size" min={0.85} max={1.3} step={0.05} text={percent} />
+            <Slide late k="uiScale" name="Text and button size" min={0.85} max={1.3} step={0.05} text={percent} />
             <Slide k="shake" name="Screen shake" min={0} max={1} step={0.1} text={percent} />
             <Flag k="reduceFlashes" name="Fewer flashes" />
             <Flag k="highContrast" name="Bright rings on danger" note="Outlines enemy shots and warnings." />

@@ -50,7 +50,6 @@ export function Hud({ world: w, away }: { world: World; /** Something is lying o
             <Ui name="heart" s={1.3} /><b data-h="hp-text" />
             <span class="health-bar"><i class="ghost" data-h="hp-ghost" /><i data-h="hp" /></span>
           </div>
-          <span class="lives" data-h="lives-box"><Ui name="heart" s={0.9} /><b data-h="lives" /></span>
         </div>
         <Carried world={w} />
       </div>
@@ -79,6 +78,7 @@ export function Hud({ world: w, away }: { world: World; /** Something is lying o
         <button type="button" class="pausebtn" tabIndex={-1} aria-label="Pause" onClick={() => { app.sound('open'); app.paused.value = true; }}><Ui name="pause" s={1.4} /></button>
         <p><Ui name="kills" s={1.15} /><b data-h="kills" /></p>
         <p><Ui name="wages" s={1.15} /><b data-h="wages" /></p>
+        <p class="lives" data-h="lives-box" data-n="0"><Ui name="heart" s={1.15} /><b data-h="lives" /></p>
         <Fps />
       </div>
       <div class="arrow" data-h="arrow"><span class="arrow-turn" data-h="arrow-turn"><i /></span><span class="arrow-face">{c && <Ico s={1.9}><CallIcon id={c} size={40} /></Ico>}</span><b data-h="arrow-far" /></div>

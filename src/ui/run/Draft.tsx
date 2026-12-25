@@ -39,7 +39,9 @@ export function Draft({ world: w }: { world: World }) {
   const [aim, setAim] = useState(0);
   const settled = useSettled(round === 0 ? 420 : 260, round);
   const cards = useRef<HTMLDivElement>(null);
+  const [struck, setStruck] = useState(0);
   useLayoutEffect(() => { focusFirst(); }, [round]);
+  useLayoutEffect(() => { if (struck > 0) cards.current?.querySelectorAll('button')[aim]?.focus({ preventScroll: true }); }, [struck]);
   const next = (): void => { setRound(round + 1); setBan(false); app.touched(); };
   const pick = (i: number): void => {
     const c = w.draft[i];
@@ -50,7 +52,7 @@ export function Draft({ world: w }: { world: World }) {
     next();
   };
   const strike = (i: number): void => {
-    if (w.banish(i)) { app.sound('stamp'); setBan(false); app.touched(); } else app.sound('deny');
+    if (w.banish(i)) { app.sound('stamp'); setAim(i); setBan(false); setStruck(struck + 1); app.touched(); } else app.sound('deny');
   };
   const reroll = (): void => {
     if (!settled()) return;

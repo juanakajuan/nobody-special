@@ -119,10 +119,12 @@ export function startBoss(w: World, id: EnemyId): void {
   const guest = def.boss === 'lieutenant' && w.director.bossesSent > 1;
   const m = w.minutes;
   // Boss health is tuned on its own curve, so cancel the ordinary one.
-  const want = (def.boss === 'finale' ? 2.4 : guest ? 2.9 : 1) * w.rank.bossHp;
+  const want = (def.boss === 'finale' ? 5.2 : guest ? 6 : 1) * (1 + Math.max(0, m - 15.5) * 0.08) * w.rank.bossHp;
   const i = w.spawnEnemy(id, c.x, c.y, { hpMult: want / hpCurve(m) });
   if (i < 0) return;
   e.scale[i] = 1;
+  // The later fights are long, so each blow is a little lighter.
+  if (def.boss === 'finale' || guest) e.dmg[i]! *= 0.8;
   w.bosses.push({ uid: e.uid[i]!, id, move: null, t: 2.2, beat: 0, last: '', angle: 0, phase: 0, step: 'idle', elapsed: 0 });
   w.breakPropsNear(c.x, c.y, 3, 1e5);
   w.emit({ t: 'bossIn', enemy: id, x: c.x, y: c.y });

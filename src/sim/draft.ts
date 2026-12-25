@@ -46,6 +46,9 @@ function candidates(w: World): { card: Pick; weight: number }[] {
   return out;
 }
 
+/** Is there anything left worth choosing between? */
+export const canDraft = (w: World): boolean => candidates(w).length > 0;
+
 /** Three cards, sometimes four. With `keep` set only that slot is replaced. */
 export function rollDraft(w: World, keep?: number): DraftCard[] {
   const rng = w.draftRng;

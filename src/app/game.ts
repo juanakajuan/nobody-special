@@ -3,6 +3,7 @@ import { AudioDirector } from '../audio';
 import { defaultSettings, newProfile, exportCode, importCode, loadProfile, saveProfile, type Action, type Profile, type Settings } from '../meta/profile';
 import { dailyConfig, heroesOpen, recordRun, runConfig, stagesOpen, topRank } from '../meta/record';
 import { SHOP, SHOP_IDS, shopPrice, type ShopId } from '../meta/shop';
+import { form } from '../ui/viewport';
 import { enemyLook, GameView, type Tier } from '../render/view';
 import { heroLook } from '../render/models/heroes';
 import { portrait } from '../render/portraits';
@@ -18,6 +19,7 @@ export class Game implements App {
   readonly selection = signal<Selection>({ hero: 'courier', stage: 'lantern', rank: 0 });
   readonly world = signal<World | null>(null);
   readonly beat = signal(0);
+  readonly dawn = signal(false);
   readonly paused = signal(false);
   readonly outcome = signal<RunOutcome | null>(null);
   readonly fps = signal(60);
@@ -44,6 +46,7 @@ export class Game implements App {
   private firstSlow = 0;
   private capped = false;
   private raised = -99;
+  private endT = 0;
   private settled = false;
   private tier: Tier;
 
@@ -56,7 +59,10 @@ export class Game implements App {
     this.view = new GameView(canvas, s, this.tier);
     this.audio.setVolumes(s.master, s.music, s.sfx);
     this.canSave.value = saveProfile(p);
-    const fit = (): void => this.view.resize(innerWidth, innerHeight);
+    const fit = (): void => {
+      this.view.resize(innerWidth, innerHeight);
+      if (this.world.value) this.world.value.sight = this.view.sight();
+    };
     addEventListener('resize', fit);
     fit();
     const wake = (): void => this.audio.unlock();
@@ -128,14 +134,20 @@ export class Game implements App {
         alpha = this.acc / STEP;
       }
       this.watchPhase(w);
-      this.view.draw(w, alpha, running ? dt : 0, this.time);
+      // The night is decided. Let whoever fell finish falling before any paper goes on top.
+      const ending = !this.paused.value && this.outcome.value === null && (w.phase === 'lost' || (w.phase === 'won' && !this.dawn.value));
+      if (ending) {
+        this.endT += dt;
+        if (this.endT > 2.4 && w.phase === 'won') this.dawn.value = true;
+      }
+      this.view.draw(w, alpha, running ? dt : ending ? dt : 0, this.time);
       this.audio.frame(w, dt, this.paused.value);
       return;
     }
     const s = this.screen.value;
     const sel = this.selection.value;
     const masked = s === 'select' ? Math.floor(this.time / 4) % 2 === 0 : Math.floor(this.time / 7) % 2 === 1;
-    this.view.drawMenu(sel.hero, sel.stage, masked, 235, dt, this.time, s === 'title');
+    this.view.drawMenu(sel.hero, sel.stage, masked, 235, dt, this.time, s === 'title', form.value === 'short');
     this.audio.frame(null, dt, false);
   };
 
@@ -169,6 +181,8 @@ export class Game implements App {
     this.lastPhase = w.phase;
     this.beat.value++;
     if (w.phase !== 'play') this.input.settle();
+    this.endT = 0;
+    this.dawn.value = false;
     if (w.phase === 'won') { this.wonOnce = true; this.save(); this.audio.music('won', w.cfg.stage); }
     if (w.phase === 'lost') { this.audio.music('lost', w.cfg.stage); setTimeout(() => { if (this.world.value === w) this.finish(w); }, 1300); }
   }
@@ -217,6 +231,7 @@ export class Game implements App {
   }
   private begin(cfg: RunConfig): void {
     const w = new World({ ...cfg, assist: this.profile.value.settings.assistDamage });
+    w.sight = this.view.sight();
     this.lastCfg = cfg;
     // A new night is the moment to try more detail again: the change is hidden by the cut.
     if (this.profile.value.settings.quality === 'auto' && this.tier !== this.pickTier(this.profile.value.settings) && !this.settled && this.view.dynamicScale === 1 && this.goodFrames >= 40) {
@@ -323,6 +338,7 @@ export class Game implements App {
   setSettings(patch: Partial<Settings>): void {
     this.edit((p) => { p.settings = { ...p.settings, ...patch }; });
     const s = this.profile.value.settings;
+    if (this.world.value) this.world.value.assist = s.assistDamage;
     this.audio.setVolumes(s.master, s.music, s.sfx);
     if (patch.quality !== undefined) { this.view.dynamicScale = 1; this.tier = this.pickTier(s); this.view.setTier(this.tier); }
     this.view.apply(s);

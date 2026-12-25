@@ -143,9 +143,7 @@ void main() {
 const XRAY_FS = /* glsl */ `
 precision highp float;
 uniform vec3 uXray;
-varying vec4 vFx;
 void main() {
-  if (vFx.w > 0.01) discard;
   gl_FragColor = vec4(uXray, 1.0);
 }
 `;

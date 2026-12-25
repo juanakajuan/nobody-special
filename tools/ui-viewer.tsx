@@ -191,7 +191,7 @@ const start = (): void => {
   begin(new World(runConfig(profile.value, s.hero, s.stage, s.rank, Date.now() | 0)));
 };
 const app: App = {
-  screen, profile, selection, device, world, beat, paused, outcome, fps,
+  screen, profile, selection, device, world, beat, paused, dawn: signal(true), outcome, fps,
   canSave: signal(!q.has('nosave')),
   startRun: start,
   startDaily: () => { running = true; begin(new World(dailyConfig(Date.now()))); },

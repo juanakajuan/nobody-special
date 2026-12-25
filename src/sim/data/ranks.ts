@@ -14,7 +14,7 @@ export const RANKS: readonly { readonly name: string; readonly text: string; rea
   { name: 'Overtime VII', text: 'All healing is halved.', mods: { heal: -0.5, wages: 0.25 } },
   { name: 'Overtime VIII', text: 'Twice as many Enforcers and Spotters.', mods: { elites: 1, wages: 0.25 } },
   { name: 'Overtime IX', text: 'Cover recharges 30% slower.', mods: { coverRecharge: -0.3, wages: 0.25 } },
-  { name: 'Unpaid Overtime', text: 'Enemies have 50% more health and hit 30% harder.', mods: { hp: 0.5, dmg: 0.3, wages: 0.5 } },
+  { name: 'Unpaid Overtime', text: 'Enemies have 35% more health and hit 20% harder.', mods: { hp: 0.35, dmg: 0.2, wages: 0.5 } },
 ];
 export function rankMods(rank: number): RankMods {
   const m: RankMods = { hp: 1, dmg: 1, speed: 1, spawn: 1, elites: 1, suspicion: 1, heal: 1, bossHp: 1, choices: 0, wages: 1, coverRecharge: 0 };

@@ -77,11 +77,11 @@ export interface StageDef {
 export const STAGES: Readonly<Record<StageId, StageDef>> = {
   lantern: {
     id: 'lantern', name: 'Lantern Row', text: 'The old market street. Everyone here is three weeks behind on rent.',
-    villain: 'landlord', lieutenant: 'superintendent', halfW: null, halfH: 21, density: 0.62, threat: 1.06, wages: 1,
+    villain: 'landlord', lieutenant: 'superintendent', halfW: null, halfH: 21, density: 0.62, threat: 0.92, wages: 1,
     props: [['stall', 5], ['lamp', 4], ['scooter', 3], ['crates', 5], ['bench', 3], ['planter', 3], ['vending', 2], ['fountain', 0.6]],
     waves: [
-      { from: 0, mix: [['bailiff', 1]], rate: 0.93, floor: 7 },
-      { from: 1, mix: [['bailiff', 5], ['notice', 2]], rate: 1.24, floor: 13 },
+      { from: 0, mix: [['bailiff', 1]], rate: 1.12, floor: 10 },
+      { from: 1, mix: [['bailiff', 5], ['notice', 2]], rate: 1.4, floor: 16 },
       { from: 2, mix: [['bailiff', 5], ['mover', 2], ['notice', 1]], rate: 1.57, floor: 21 },
       { from: 3.5, mix: [['bailiff', 4], ['mover', 3], ['locksmith', 1.2], ['spotter', 0.25]], rate: 2.3, floor: 36 },
       { from: 5.2, mix: [['bailiff', 4], ['mover', 3], ['notice', 4], ['sofa', 0.7]], rate: 2.79, floor: 49 },
@@ -93,11 +93,11 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
   },
   interchange: {
     id: 'interchange', name: 'The Interchange', text: 'Forty metres up, six lanes across, and nobody has moved since Tuesday.',
-    villain: 'gridlock', lieutenant: 'roadrage', halfW: 20, halfH: null, density: 0.66, threat: 1.36, wages: 1.25,
+    villain: 'gridlock', lieutenant: 'roadrage', halfW: 20, halfH: null, density: 0.66, threat: 1.22, wages: 1.25,
     props: [['car', 6], ['van', 2.4], ['bus', 0.8], ['barrier_block', 3], ['roadsign', 2], ['barrels', 2.4], ['tollbooth', 0.6]],
     waves: [
-      { from: 0, mix: [['cone', 1]], rate: 1.05, floor: 9 },
-      { from: 1, mix: [['cone', 5], ['tailgater', 1]], rate: 1.24, floor: 14 },
+      { from: 0, mix: [['cone', 1]], rate: 1.25, floor: 11 },
+      { from: 1, mix: [['cone', 5], ['tailgater', 1]], rate: 1.42, floor: 17 },
       { from: 2.2, mix: [['cone', 6], ['tailgater', 2], ['barrier', 0.7]], rate: 1.71, floor: 24 },
       { from: 3.6, mix: [['cone', 6], ['signal', 1.2], ['tailgater', 2], ['spotter', 0.25]], rate: 2.46, floor: 39 },
       { from: 5.2, mix: [['cone', 6], ['clamper', 1.6], ['barrier', 1.4], ['bomber', 0.5]], rate: 2.95, floor: 52 },
@@ -109,11 +109,11 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
   },
   towers: {
     id: 'towers', name: 'Meridian Towers', text: 'The roof of the tallest office in the city. The lights are always on.',
-    villain: 'auditor', lieutenant: 'hr', halfW: 40, halfH: 40, density: 0.55, threat: 1.16, wages: 1.5,
+    villain: 'auditor', lieutenant: 'hr', halfW: 40, halfH: 40, density: 0.55, threat: 1.08, wages: 1.5,
     props: [['desk', 5], ['aircon', 3], ['copier', 3], ['cooler', 3], ['skylight', 1.6], ['antenna', 0.9], ['helipad_light', 2]],
     waves: [
-      { from: 0, mix: [['intern', 1]], rate: 1.18, floor: 10 },
-      { from: 1, mix: [['intern', 5], ['drone', 2]], rate: 1.42, floor: 16 },
+      { from: 0, mix: [['intern', 1]], rate: 1.4, floor: 12 },
+      { from: 1, mix: [['intern', 5], ['drone', 2]], rate: 1.6, floor: 19 },
       { from: 2.2, mix: [['intern', 6], ['suit', 2.4], ['drone', 1]], rate: 1.84, floor: 26 },
       { from: 3.6, mix: [['intern', 6], ['suit', 2], ['stapler', 1.2], ['spotter', 0.3]], rate: 2.62, floor: 43 },
       { from: 5.2, mix: [['intern', 8], ['suit', 3], ['manager', 0.5], ['drone', 3]], rate: 3.2, floor: 57 },
@@ -128,8 +128,8 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
     villain: 'harold', lieutenant: 'carousel', halfW: null, halfH: 23, density: 0.58, threat: 2.2, wages: 1.8,
     props: [['ticketbooth', 1.6], ['popcorn', 4], ['striker', 1.6], ['rowboat', 3], ['stringpole', 4], ['teacupride', 0.9], ['prizewall', 2.4], ['crates', 3]],
     waves: [
-      { from: 0, mix: [['mascot', 1]], rate: 1.12, floor: 10 },
-      { from: 1, mix: [['mascot', 5], ['balloon', 1.2]], rate: 1.36, floor: 16 },
+      { from: 0, mix: [['mascot', 1]], rate: 1.33, floor: 12 },
+      { from: 1, mix: [['mascot', 5], ['balloon', 1.2]], rate: 1.55, floor: 19 },
       { from: 2.2, mix: [['mascot', 6], ['clown', 1.4], ['balloon', 1.4]], rate: 1.84, floor: 26 },
       { from: 3.6, mix: [['mascot', 6], ['teacup', 1.2], ['clown', 1], ['spotter', 0.3]], rate: 2.62, floor: 43 },
       { from: 5.2, mix: [['mascot', 7], ['balloon', 4], ['claw', 0.7]], rate: 3.2, floor: 57 },

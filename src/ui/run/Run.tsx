@@ -25,7 +25,7 @@ export function Run() {
       {w.phase === 'draft' && <Draft world={w} />}
       {w.phase === 'favour' && <Favour world={w} />}
       {w.phase === 'chest' && w.chest && <Chest key={w.tally.chests} chest={w.chest} />}
-      {w.phase === 'won' && <Dawn world={w} />}
+      {w.phase === 'won' && app.dawn.value && <Dawn world={w} />}
       {paused && <Pause world={w} onSettings={() => setSettings(true)} />}
       {paused && settings && <div class="over"><Settings onBack={() => setSettings(false)} /></div>}
     </>

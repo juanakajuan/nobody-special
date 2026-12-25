@@ -57,6 +57,19 @@ export function mountUi(root: HTMLElement, app: App): void {
   root.addEventListener('pointerdown', () => { root.dataset.nav = 'off'; }, true);
   root.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (e.movementX !== 0 || e.movementY !== 0)) root.dataset.nav = 'off'; }, true);
   root.addEventListener('contextmenu', (e) => { if (!(e.target instanceof HTMLTextAreaElement)) e.preventDefault(); });
+  // Browsers only turn the first finger into clicks. With a thumb still on the stick, a card is tapped by the second.
+  let second: { id: number; at: Element } | null = null;
+  let tapped = -1e9;
+  const button = (e: PointerEvent): HTMLElement | null => (e.target instanceof Element ? e.target.closest<HTMLElement>('[role="dialog"] button:not([disabled])') : null);
+  root.addEventListener('pointerdown', (e) => { const at = button(e); if (e.pointerType === 'touch' && !e.isPrimary && at) second = { id: e.pointerId, at }; });
+  root.addEventListener('pointerup', (e) => {
+    if (second?.id !== e.pointerId) return;
+    const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('button');
+    if (under && under === second.at) { under.click(); tapped = performance.now(); }
+    second = null;
+  });
+  // Where the browser does send that click as well, one is enough.
+  root.addEventListener('click', (e) => { if (e.isTrusted && performance.now() - tapped < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
   // Safari zooms on pinch and double tap whatever the viewport tag says.
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 

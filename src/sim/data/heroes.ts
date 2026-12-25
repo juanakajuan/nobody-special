@@ -86,8 +86,8 @@ export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
   librarian: {
     id: 'librarian', name: 'Odette Finch', job: 'Librarian', alias: 'Hush',
     blurb: 'You will hear a pin drop. Then you will hear nothing.',
-    start: 'quiet', maxHp: 110, speed: 5.4, mods: { xp: 0.1, haste: 0.08 },
-    growth: { every: 10, max: 4, mods: { haste: 0.06 }, text: '+6% haste every 10 levels' },
+    start: 'quiet', maxHp: 115, speed: 5.5, mods: { xp: 0.1, haste: 0.08 },
+    growth: { every: 10, max: 4, mods: { haste: 0.06, damage: 0.05 }, text: '+6% haste and +5% damage every 10 levels' },
     trait: 'Gains 10% more experience, and has 8% haste', coverName: 'Inside voice', coverText: 'Suspicion builds 40% slower.',
     perk: { kind: 'hush', suspicion: 0.6 }, color: '#7b5ea7', accent: '#f6c667',
   },

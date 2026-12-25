@@ -1,5 +1,5 @@
 /* Anything laid over the street. A flat tint, so the night stays visible. */
-.over { position: absolute; inset: 0; background: rgb(28 26 51 / 62%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.3rem; padding: calc(1.2rem + var(--st)) calc(1.6rem + var(--sr)) calc(1.2rem + var(--sb)) calc(1.6rem + var(--sl)); }
+.over { position: absolute; inset: 0; isolation: isolate; background: rgb(28 26 51 / 62%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.3rem; padding: calc(1.2rem + var(--st)) calc(1.6rem + var(--sr)) calc(1.2rem + var(--sb)) calc(1.6rem + var(--sl)); }
 .over .page { background: rgb(28 26 51 / 70%); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .over.draft { gap: 1.8rem; }

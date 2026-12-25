@@ -1,6 +1,7 @@
 import { ENEMIES } from './data/enemies';
 import { EState } from './pools';
 import { ENEMY_IDS } from './types';
+import { outOfSight } from './director';
 import { dist2, turn, type World } from './world';
 
 const DECOY_RANGE = 14;
@@ -9,6 +10,7 @@ const DECOY_RANGE = 14;
 export function updateEnemies(w: World, dt: number): void {
   const e = w.enemies;
   const h = w.hero;
+  const far = Math.max(30, Math.hypot(w.sight.x, w.sight.up) + 4);
   const hidden = h.identity === 'cover';
   const decoy = w.allies.find((a) => a.kind === 'decoy');
   h.watched = false;
@@ -283,7 +285,7 @@ export function updateEnemies(w: World, dt: number): void {
       if (dist2(e.x[i]!, e.y[i]!, h.x, h.y) < rr * rr) w.hurtHero(e.dmg[i]!);
     }
     // Left far behind: come back around the front instead of trailing forever.
-    if (!def.boss && b.kind !== 'steal' && dist2(e.x[i]!, e.y[i]!, h.x, h.y) > 30 * 30) recycle(w, i);
+    if (!def.boss && b.kind !== 'steal' && dist2(e.x[i]!, e.y[i]!, h.x, h.y) > far * far) recycle(w, i);
   }
 }
 
@@ -308,7 +310,8 @@ function bowl(w: World, i: number, domino: boolean): void {
 function recycle(w: World, i: number): void {
   const e = w.enemies;
   const a = Math.atan2(w.hero.vy, w.hero.vx) + w.rng.range(-1.1, 1.1);
-  const c = w.clamp(w.hero.x + Math.cos(a) * 21, w.hero.y + Math.sin(a) * 16, 1);
+  const p = outOfSight(w, Math.cos(a) * 21, Math.sin(a) * 16);
+  const c = w.clamp(w.hero.x + p.x, w.hero.y + p.y, 1);
   if (dist2(c.x, c.y, w.hero.x, w.hero.y) < 120) return;
   e.x[i] = e.px[i] = c.x;
   e.y[i] = e.py[i] = c.y;

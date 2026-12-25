@@ -120,6 +120,13 @@ function promote(w: World, i: number): void {
   e.dmg[i]! *= 1.4;
 }
 
+/** Pushes a point, relative to the hero, straight out until the player's screen no longer shows it. */
+export function outOfSight(w: World, x: number, y: number): { x: number; y: number } {
+  const s = w.sight;
+  const k = Math.min((s.x + 1) / Math.max(0.01, Math.abs(x)), ((y < 0 ? s.up : s.down) + 1) / Math.max(0.01, Math.abs(y)));
+  return s.x > 0 && k > 1 ? { x: x * k, y: y * k } : { x, y };
+}
+
 /** Just outside the camera, on ground that exists. */
 export function spawnAtEdge(w: World, id: EnemyId, towards?: number): number {
   const h = w.hero;
@@ -127,9 +134,8 @@ export function spawnAtEdge(w: World, id: EnemyId, towards?: number): number {
     // Lean towards where the hero is heading, so running in a straight line is not a free pass.
     const moving = Math.hypot(h.vx, h.vy) > 1 && w.rng.chance(0.3);
     const a = towards ?? (moving ? Math.atan2(h.vy, h.vx) + w.rng.range(-0.9, 0.9) : w.rng.angle());
-    const x = h.x + Math.cos(a) * SPAWN_RX * w.rng.range(1, 1.12);
-    const y = h.y + Math.sin(a) * SPAWN_RY * w.rng.range(1, 1.12);
-    const c = w.clamp(x, y, 0.8);
+    const p = outOfSight(w, Math.cos(a) * SPAWN_RX * w.rng.range(1, 1.12), Math.sin(a) * SPAWN_RY * w.rng.range(1, 1.12));
+    const c = w.clamp(h.x + p.x, h.y + p.y, 0.8);
     const dx = (c.x - h.x) / SPAWN_RX;
     const dy = (c.y - h.y) / SPAWN_RY;
     if (dx * dx + dy * dy > 0.72) return w.spawnEnemy(id, c.x, c.y);

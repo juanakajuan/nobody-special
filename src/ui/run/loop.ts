@@ -46,7 +46,7 @@ export function runHud(app: App, w: World, root: HTMLElement, shape: HudShape): 
   const mask = flag('mask', 'data-state'); const maskHot = flag('mask', 'data-hot'); const maskFill = bar('mask-fill'); const maskWord = text('mask-word'); const maskNote = text('mask-note');
   const suspicion = bar('suspicion'); const bank = text('bank'); const bankWord = text('bank-word');
   const callLeft = text('call-left'); const callBar = bar('call-bar'); const callOn = flag('call', 'data-on'); const callHurry = flag('call', 'data-hurry');
-  const arrow = find('arrow'); const arrowTurn = find('arrow-turn'); const arrowFar = text('arrow-far'); const arrowShown = flag('arrow', 'data-on');
+  const arrow = find('arrow'); const arrowTurn = find('arrow-turn'); const arrowFar = text('arrow-far'); const arrowShown = flag('arrow', 'data-on'); const arrowBelow = flag('arrow', 'data-below');
   const bossBars = Array.from({ length: BOSS_BARS }, (_, i) => bar(`boss${i}`));
   const hint = text('hint'); const hintOn = flag('hint-box', 'data-on');
   const toast = find('toast'); const toastText = text('toast'); const toastTone = flag('toast', 'data-tone');
@@ -135,6 +135,7 @@ export function runHud(app: App, w: World, root: HTMLElement, shape: HudShape): 
     const low = view.h / 2 - view.px * (tall ? 11 : flat ? 7.4 : 10.5);
     const k = Math.min(hw / Math.max(0.01, Math.abs(dx)), (dy < 0 ? top : low) / Math.max(0.01, Math.abs(dy)));
     arrow.style.transform = `translate(${(dx * k).toFixed(1)}px, ${(dy * k).toFixed(1)}px)`;
+    arrowBelow(dy * k > view.px * 2 ? 'yes' : 'no');
     arrowTurn.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(3)}rad)`;
   };
 
@@ -162,6 +163,8 @@ export function runHud(app: App, w: World, root: HTMLElement, shape: HudShape): 
     maskFill(ready ? 1 : 1 - h.coverCd / Math.max(0.1, h.coverCdMax));
   };
 
+  // The mask is worth explaining once there is somebody to hide from.
+  let crowded = false;
   const hints = (): void => {
     const t = app.profile.value.tutorial;
     const keys = app.profile.value.settings.keys;
@@ -172,7 +175,8 @@ export function runHud(app: App, w: World, root: HTMLElement, shape: HudShape): 
       s = dev === 'touch' ? `Drag on the ${app.profile.value.settings.leftHanded ? 'right' : 'left'} side to walk. Powers fire by themselves.`
         : `${dev === 'gamepad' ? 'Left stick' : (['up', 'left', 'down', 'right'] as const).map((a) => keyName(keys[a][0] ?? '')).join(' ')} to walk. Powers fire by themselves.`;
     } else if (!t.masked && w.tally.coverTime === 0) {
-      if (h.coverCd <= 0 && w.time > 12) s = `Crowded? ${press.charAt(0).toUpperCase()}${press.slice(1)} to take the mask off. They will lose you.`;
+      crowded ||= w.time > 12 && (w.time > 75 || w.countNear(h.x, h.y, 6) >= 5);
+      if (h.coverCd <= 0 && crowded) s = `Crowded? ${press.charAt(0).toUpperCase()}${press.slice(1)} to take the mask off. They will lose you.`;
     } else if (!t.revealed && w.tally.ambushes === 0) {
       if (h.identity === 'cover') s = `Walk into the crowd, then ${press} again. Everything goes off at once.`;
       else if (w.tally.blown > 0) s = 'That was too long. Mask up before suspicion fills.';

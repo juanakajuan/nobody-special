@@ -3,6 +3,7 @@ import { play } from '../tools/bot';
 import { FAVOUR_IDS } from '../src/sim/data/favours';
 import { GEAR } from '../src/sim/data/gear';
 import { levelText, paramsAt, POWER_MAX, POWERS } from '../src/sim/data/powers';
+import { spawnAtEdge } from '../src/sim/director';
 import { rankMods } from '../src/sim/data/ranks';
 import { CELL, PROPS, propsInCell, STAGES, type PropPlacement } from '../src/sim/data/stages';
 import { ENEMY_IDS, GEAR_IDS, HERO_IDS, POWER_IDS, STAGE_IDS, type PowerId } from '../src/sim/types';
@@ -129,17 +130,20 @@ describe('powers', () => {
 });
 
 describe('choices', () => {
-  it('always offers at least two cards, with no repeats, even when everything is maxed', () => {
+  it('always offers at least two cards, with no repeats, and pays out instead once everything is maxed', () => {
+    let paid = false;
     const w = new World(cfg({ meta: { maxHp: 1e9, luck: 3 } }));
     for (let n = 0; n < 140; n++) {
       w.gainXp(w.hero.xpNext + 1);
       for (let i = 0; i < 400 && w.phase !== 'draft'; i++) { if (w.phase === 'chest') w.closeChest(); if (w.phase === 'favour') w.chooseFavour(0); w.step(idle); w.events.length = 0; }
-      expect(w.phase).toBe('draft');
+      if (w.phase !== 'draft') { paid = true; break; }
       expect(w.draft.length).toBeGreaterThanOrEqual(2);
       const ids = w.draft.filter((c) => 'id' in c).map((c) => c.id);
       expect(new Set(ids).size).toBe(ids.length);
       w.choose(0);
     }
+    expect(paid).toBe(true);
+    expect(w.gear.every((g) => g.level === GEAR[g.id].max) && w.powers.every((p) => p.level === POWER_MAX)).toBe(true);
     expect(w.powers.length).toBeLessThanOrEqual(w.maxPowers);
     for (const g of w.gear) expect(g.level).toBeLessThanOrEqual(GEAR[g.id].max);
   });
@@ -176,6 +180,18 @@ describe('choices', () => {
 });
 
 describe('a crowded street', () => {
+  it('lets nobody appear on a tall screen', () => {
+    const w = new World(cfg({ meta: { maxHp: 1e9 } }));
+    w.sight = { x: 9.8, up: 28.5, down: 18.7 };
+    run(w, 5);
+    for (let k = 0; k < 200; k++) {
+      const i = spawnAtEdge(w, 'bailiff');
+      const dx = Math.abs(w.enemies.x[i]! - w.hero.x);
+      const dy = w.enemies.y[i]! - w.hero.y;
+      // The street itself ends 21 m out, so straight up it the kerb is as far as they can go.
+      if (Math.abs(w.enemies.y[i]!) < 19.5) expect(dx > 9.8 || dy < -28 || dy > 18.7).toBe(true);
+    }
+  });
   it('never loses experience, and always has room for a boss', () => {
     const w = new World(cfg());
     for (let k = 0; k < 3000; k++) w.addPickup('xp1', (k % 60) - 30, Math.floor(k / 60) - 25, 2);
@@ -190,7 +206,7 @@ describe('a crowded street', () => {
 
 describe('ranks', () => {
   it('do what each line says on top of the ones before', () => {
-    for (const [r, k, by] of [[1, 'hp', 1.25], [3, 'dmg', 1.25], [5, 'hp', 1.2], [5, 'bossHp', 1.4 / 1.2], [10, 'hp', 1.5], [10, 'dmg', 1.3]] as const) expect(rankMods(r)[k] / rankMods(r - 1)[k]).toBeCloseTo(by);
+    for (const [r, k, by] of [[1, 'hp', 1.25], [3, 'dmg', 1.25], [5, 'hp', 1.2], [5, 'bossHp', 1.4 / 1.2], [10, 'hp', 1.35], [10, 'dmg', 1.2]] as const) expect(rankMods(r)[k] / rankMods(r - 1)[k]).toBeCloseTo(by);
   });
 });
 

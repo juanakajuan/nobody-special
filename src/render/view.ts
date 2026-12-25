@@ -102,6 +102,14 @@ export class GameView {
     this.camera.updateProjectionMatrix();
   }
 
+  /** How far the hero can see over the street, in metres: to either side at the far edge, up the screen and down it. */
+  sight(): { x: number; up: number; down: number } {
+    const half = (FOV * Math.PI) / 360;
+    const high = this.dist * Math.sin(PITCH);
+    const back = this.dist * Math.cos(PITCH);
+    const far = (high / Math.sin(PITCH - half)) * Math.cos(half);
+    return { x: far * Math.tan(half) * this.camera.aspect, up: high / Math.tan(PITCH - half) - back, down: back - high / Math.tan(PITCH + half) };
+  }
   setStage(id: StageId): void {
     if (this.stageId === id) return;
     if (this.stage) { this.scene.remove(this.stage.group); this.stage.dispose(); }
@@ -118,7 +126,7 @@ export class GameView {
       this.scene.add(b.group);
       return b;
     };
-    this.heroBatch = make(`${id}:masked`, 2, HEROES[id].color);
+    this.heroBatch = make(`${id}:masked`, 2, id === 'courier' ? '#ffd23f' : HEROES[id].color); // their own orange is lost against a striped awning
     this.coverBatch = make(`${id}:cover`, 2, '#f4ecd8');
     this.doubles = make(`${id}:masked`, 14);
   }
@@ -239,14 +247,14 @@ export class GameView {
   }
 
   /** The street behind the menus, with the chosen hero waiting in it. `title` leaves room for the logo and the door panel. */
-  drawMenu(hero: HeroId, stage: StageId, masked: boolean, clock: number, dt: number, time: number, title: boolean): void {
+  drawMenu(hero: HeroId, stage: StageId, masked: boolean, clock: number, dt: number, time: number, title: boolean, /** Laid out like a phone on its side. */ flat: boolean): void {
     this.setStage(stage);
     this.setHero(hero);
     atmosphere.uTime.value = time;
     for (const b of this.enemies.values()) { b.begin(); b.end(); }
     const { x, z } = TITLE_SPOT[stage];
     const portrait = this.width < this.height;
-    const small = portrait ? this.width < 700 : this.height < 500;
+    const small = portrait ? this.width < 700 : flat;
     // Where the hero stands on the screen, as fractions of it, and how far the camera is.
     const [across, down, d] = portrait ? [0.5, 0.41, 13] : small ? [0.25, 0.68, 8.6] : [title ? 0.73 : 0.86, 0.55, 9.6];
     this.heroBatch?.begin(); this.coverBatch?.begin(); this.doubles?.begin();
