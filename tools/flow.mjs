@@ -1,0 +1,44 @@
+/** Walks the whole game the way a player does, with real keys only, and checks that each step lands. node tools/flow.mjs <outdir> [url] */
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+const [out, url = 'http://127.0.0.1:5173/'] = process.argv.slice(2);
+mkdirSync(out, { recursive: true });
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium', args: ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+const bad = [];
+p.on('pageerror', (e) => bad.push(`page error: ${e.message}`));
+p.on('console', (m) => { if (m.type() === 'error') bad.push(`console: ${m.text().slice(0, 200)}`); });
+await p.goto(url);
+await p.waitForFunction(() => 'game' in window && !document.querySelector('#boot'));
+const state = () => p.evaluate(() => { const g = window.game; const w = g.world.value; return { screen: g.screen.value, paused: g.paused.value, phase: w?.phase ?? null, out: g.outcome.value !== null, runs: g.profile.value.totals.runs, wages: g.profile.value.wages }; });
+let n = 0;
+const step = async (name, act, ok) => {
+  await act();
+  let s = await state();
+  for (let k = 0; k < 40 && !ok(s); k++) { await p.waitForTimeout(100); s = await state(); }
+  await p.waitForTimeout(650);
+  await p.screenshot({ path: `${out}/${String(++n).padStart(2, '0')}-${name}.png` });
+  console.log(ok(s) ? 'ok  ' : 'FAIL', name, ok(s) ? '' : JSON.stringify(s));
+};
+const key = (k) => () => p.keyboard.press(k);
+await p.waitForTimeout(800);
+await step('title', async () => {}, (s) => s.screen === 'title');
+await step('select', key('Enter'), (s) => s.screen === 'select');
+await step('start', key('KeyX'), (s) => s.screen === 'run' && s.phase === 'play');
+await p.keyboard.down('KeyD'); await p.waitForTimeout(1500); await p.keyboard.up('KeyD');
+await step('mask-off', async () => { await p.waitForTimeout(2200); await p.keyboard.press('Space'); }, () => true);
+await step('pause', key('Escape'), (s) => s.paused);
+await step('resume', key('Escape'), (s) => !s.paused);
+await step('level-up', () => p.evaluate(() => { window.game.world.value.hero.hp = 9e9; window.game.world.value.hero.xp = window.game.world.value.hero.xpNext; }), (s) => s.phase === 'draft');
+const before = await p.evaluate(() => window.game.world.value.powers.length + window.game.world.value.gear.length);
+await step('pick-with-1', key('Digit1'), (s) => s.phase === 'play');
+console.log((await p.evaluate(() => window.game.world.value.powers.length + window.game.world.value.gear.length)) >= before ? 'ok   card applied' : 'FAIL card');
+await step('favour', () => p.evaluate(() => { const w = window.game.world.value; w.pendingFavours = 1; }), (s) => s.phase === 'favour');
+await step('favour-picked', key('Enter'), (s) => s.phase === 'play');
+await step('knocked-out', () => p.evaluate(() => { const w = window.game.world.value; w.revives = 0; w.hero.hp = 0.01; w.hero.invuln = 0; for (let i = 0; i < 12; i++) w.spawnEnemy('mover', w.hero.x + 0.3, w.hero.y); }), (s) => s.out);
+await p.waitForTimeout(2500);
+await step('payslip', async () => {}, (s) => s.out && s.runs === 1);
+await step('leave', key('Escape'), (s) => s.screen !== 'run');
+await step('reload-keeps-save', async () => { await p.reload(); await p.waitForFunction(() => 'game' in window && !document.querySelector('#boot')); }, (s) => s.runs === 1);
+console.log(bad.length ? bad.join('\n') : 'no console errors');
+await b.close();

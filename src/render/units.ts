@@ -1,4 +1,4 @@
-import {
+import { GreaterDepth,
   AlwaysStencilFunc, BufferGeometry, Color, DoubleSide, DynamicDrawUsage, EqualStencilFunc, Group, IncrementStencilOp, InstancedBufferAttribute, InstancedBufferGeometry,
   KeepStencilOp, Mesh, ShaderMaterial, Vector4, type Side, FrontSide,
 } from 'three';
@@ -139,6 +139,16 @@ void main() {
   gl_FragColor = vec4(applyFog(c, vWorld), 1.0);
 }
 `;
+/** What is hidden behind something shows as a flat shape in the hero's own colour. */
+const XRAY_FS = /* glsl */ `
+precision highp float;
+uniform vec3 uXray;
+varying vec4 vFx;
+void main() {
+  if (vFx.w > 0.01) discard;
+  gl_FragColor = vec4(uXray, 1.0);
+}
+`;
 const SHADOW_VS = /* glsl */ `
 ${ATMOSPHERE_GLSL}
 ${VERTEX}
@@ -198,7 +208,7 @@ export class UnitBatch {
   private readonly shadow: Mesh;
   private n = 0;
 
-  constructor(look: UnitLook, readonly capacity: number, o: { shadow?: boolean; ghost?: string; side?: Side } = {}) {
+  constructor(look: UnitLook, readonly capacity: number, o: { shadow?: boolean; ghost?: string; side?: Side; /** Never lost in a crowd: drawn over effects, and as a flat shape of this colour where something covers it. */ xray?: string } = {}) {
     this.geo = new InstancedBufferGeometry();
     for (const name of ['position', 'normal', 'aColor', 'aPivot']) this.geo.setAttribute(name, look.geometry.getAttribute(name));
     const make = (): InstancedBufferAttribute => { const a = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4); a.setUsage(DynamicDrawUsage); return a; };
@@ -217,6 +227,15 @@ export class UnitBatch {
     const mesh = new Mesh(this.geo, mat);
     mesh.frustumCulled = false;
     mesh.renderOrder = 2;
+    if (o.xray) {
+      // Transparent only so that it is drawn after the effects. The flat shape goes first, before this figure is in the depth buffer.
+      mat.transparent = true;
+      mesh.renderOrder = 4.2;
+      const behind = new Mesh(this.geo, new ShaderMaterial({ vertexShader: MAIN_VS, fragmentShader: XRAY_FS, uniforms: { ...atmosphere, ...gait, uXray: { value: new Color(o.xray) } }, transparent: true, depthWrite: false, depthFunc: GreaterDepth }));
+      behind.frustumCulled = false;
+      behind.renderOrder = 4.1;
+      this.group.add(behind);
+    }
     this.shadow = new Mesh(this.geo, shadowMat(gait));
     this.shadow.frustumCulled = false;
     this.shadow.renderOrder = 1;

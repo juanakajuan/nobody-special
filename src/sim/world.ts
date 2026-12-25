@@ -820,6 +820,7 @@ export class World {
 
   addPickup(kind: PickupKind, x: number, y: number, value: number): void {
     const p = this.pickups;
+    if (kind.startsWith('xp') && p.n > 70 && this.stackGem(x, y, value, 0.5 + p.n / 160)) return;
     let i = p.add();
     if (i < 0) {
       // Full: fold the value into an existing gem so nothing earned is lost.
@@ -837,10 +838,21 @@ export class World {
     p.value[i] = value; p.t[i] = 0; p.speed[i] = 0; p.pulled[i] = 0; p.dead[i] = 0;
     p.kind[i] = PICKUP_KINDS.indexOf(kind);
   }
+  /** On a littered street, a new gem joins one already lying nearby, so the floor stays readable. Nothing is lost. */
+  private stackGem(x: number, y: number, value: number, r: number): boolean {
+    const p = this.pickups;
+    for (let k = 0; k < p.n; k++) {
+      if (p.kind[k]! > 2 || p.pulled[k] || p.dead[k] || dist2(p.x[k]!, p.y[k]!, x, y) > r * r) continue;
+      p.value[k]! += value;
+      p.kind[k] = Math.max(p.kind[k]!, p.value[k]! >= 20 ? 2 : p.value[k]! >= 5 ? 1 : 0);
+      return true;
+    }
+    return false;
+  }
   private updatePickups(dt: number): void {
     const p = this.pickups;
     const h = this.hero;
-    let reach = 1.5 * this.stats.magnet;
+    let reach = 1.7 * this.stats.magnet;
     if (h.identity === 'cover' && h.def.perk.kind === 'tide') reach += h.def.perk.magnet;
     for (let i = p.n - 1; i >= 0; i--) {
       p.px[i] = p.x[i]!; p.py[i] = p.y[i]!;
@@ -1239,12 +1251,12 @@ const NONE: StatMods = {};
 const FAVOUR_MODS = (f: FavourId): StatMods => FAVOURS[f].mods ?? NONE;
 
 /** Enemy health over the night, in minutes. Boss health divides this back out. */
-export const hpCurve = (m: number): number => 1 + 0.1 * m + 0.051 * m * m;
+export const hpCurve = (m: number): number => 1 + 0.1 * m + 0.058 * m * m;
 
 export function xpFor(level: number): number {
   if (level < 20) return 1 + level * 5 + Math.min(3, level - 1);
-  if (level < 40) return 104 + (level - 20) * 13;
-  return 364 + (level - 40) * 24;
+  if (level < 40) return 106 + (level - 20) * 14;
+  return 386 + (level - 40) * 26;
 }
 export const dist2 = (ax: number, ay: number, bx: number, by: number): number => (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
 const cellOf = (x: number, y: number): number => (Math.floor(x / GRID_CELL) & (GRID - 1)) + (Math.floor(y / GRID_CELL) & (GRID - 1)) * GRID;

@@ -1,5 +1,6 @@
 import { LinearSRGBColorSpace, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { ENEMIES } from '../sim/data/enemies';
+import { HEROES } from '../sim/data/heroes';
 import { EState } from '../sim/pools';
 import { ENEMY_IDS, type EnemyId, type HeroId, type SimEvent, type StageId } from '../sim/types';
 import { STAGES } from '../sim/data/stages';
@@ -113,13 +114,13 @@ export class GameView {
     if (this.heroKey === id) return;
     this.heroKey = id;
     for (const b of [this.heroBatch, this.coverBatch, this.doubles]) if (b) { this.scene.remove(b.group); b.dispose(); }
-    const make = (key: HeroLookKey, n: number): UnitBatch => {
-      const b = new UnitBatch(heroLook(key), n, { shadow: this.tier !== 'low' });
+    const make = (key: HeroLookKey, n: number, xray?: string): UnitBatch => {
+      const b = new UnitBatch(heroLook(key), n, { shadow: this.tier !== 'low', ...(xray ? { xray } : {}) });
       this.scene.add(b.group);
       return b;
     };
-    this.heroBatch = make(`${id}:masked`, 2);
-    this.coverBatch = make(`${id}:cover`, 2);
+    this.heroBatch = make(`${id}:masked`, 2, HEROES[id].color);
+    this.coverBatch = make(`${id}:cover`, 2, '#f4ecd8');
     this.doubles = make(`${id}:masked`, 14);
   }
   /** New run: forget everything that belonged to the last one. */

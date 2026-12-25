@@ -59,7 +59,7 @@ const rows: Record<EnemyId, Row> = {
   barrier: { name: 'Road Closed', blurb: 'Go around. No, the other way around.', hp: 60, speed: 2.0, dmg: 10, radius: 0.75, height: 1.4, xp: 3, heft: 0.6, shield: true, behaviour: { kind: 'chase' } },
   clamper: { name: 'Clamper', blurb: 'You were parked for two minutes.', hp: 44, speed: 2.9, dmg: 11, radius: 0.55, height: 1.8, xp: 3, heft: 0.3, behaviour: { kind: 'leap', range: 6.5, every: 3.6, air: 0.7, radius: 1.5 } },
 
-  intern: { name: 'Intern', blurb: 'Unpaid. Unstoppable. Sorry.', hp: 13, speed: 3.1, dmg: 6, radius: 0.38, height: 1.6, xp: 1, heft: 0, behaviour: { kind: 'chase' } },
+  intern: { name: 'Intern', blurb: 'Unpaid. Unstoppable. Sorry.', hp: 13, speed: 2.95, dmg: 6, radius: 0.38, height: 1.6, xp: 1, heft: 0, behaviour: { kind: 'chase' } },
   suit: { name: 'Suit', blurb: 'Would like to circle back to you.', hp: 40, speed: 2.4, dmg: 11, radius: 0.5, height: 1.9, xp: 2, heft: 0.3, behaviour: { kind: 'chase' } },
   drone: { name: 'Delivery Drone', blurb: 'Your parcel is arriving at high speed.', hp: 15, speed: 4.0, dmg: 7, radius: 0.42, height: 2.2, xp: 1, heft: 0, behaviour: { kind: 'fly', weave: 1.0 } },
   stapler: { name: 'Stapler', blurb: 'Somebody finally gave it back.', hp: 38, speed: 2.2, dmg: 9, radius: 0.6, height: 1.2, xp: 3, heft: 0.4, behaviour: { kind: 'shoot', range: 9.5, every: 2.9, shot: 'e_staple', shotSpeed: 8.0, count: 3, spread: 0.22 } },

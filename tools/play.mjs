@@ -1,7 +1,7 @@
 /**
  * Plays the real game in a browser with the bot at the wheel, and takes pictures.
  * node tools/play.mjs <outdir> [--hero nurse] [--stage pier] [--minute 8] [--secs 20] [--every 4] [--size 1280x720] [--touch] [--meta full] [--die] [--keep]
- *  --minute  skips ahead without drawing    --die  one health left    --all  opens every hero and district
+ *  --minute  skips ahead without drawing    --die  one health left    --all  opens every hero and district    --slow 4  pretends the processor is 4 times slower    --noshots  only measure
  */
 import { chromium, firefox } from 'playwright';
 import { mkdirSync } from 'node:fs';
@@ -25,7 +25,7 @@ await p.waitForFunction(() => 'game' in window && !document.querySelector('#boot
 await p.evaluate(async (o) => {
   const g = window.game;
   const { think, pickCard } = await import('/tools/bot.ts');
-  if (o.all) { const m = await import('/src/meta/milestones.ts'); const q = structuredClone(g.profile.value); for (const id of m.MILESTONE_IDS ?? Object.keys(m.MILESTONES)) q.done[id] = 1; g.profile.value = q; }
+  if (o.all) { const m = await import('/src/meta/milestones.ts'); const q = structuredClone(g.profile.value); q.milestones = [...m.MILESTONE_IDS]; q.beaten = { lantern: 10, interchange: 10, towers: 10, pier: 10 }; q.tutorial = { moved: true, masked: true, revealed: true }; g.profile.value = q; }
   g.selection.value = { hero: o.hero, stage: o.stage, rank: o.rank };
   g.startRun();
   const w = g.world.value;
@@ -53,6 +53,7 @@ await p.evaluate(async (o) => {
   };
   requestAnimationFrame(tick);
 }, { hero: opt('hero', 'courier'), stage: opt('stage', 'lantern'), rank: Number(opt('rank', '0')), minute: Number(opt('minute', '0')), mask: !flag('nomask'), die: flag('die'), god: flag('god'), all: flag('all') });
+if (opt('slow', '')) { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(opt('slow', '1')) }); }
 const every = Number(opt('every', '4')) * 1000;
 const end = Date.now() + Number(opt('secs', '16')) * 1000;
 let n = 0;
@@ -62,12 +63,12 @@ const shot = async (k) => { await p.screenshot({ path: `${out}/${String(++n).pad
 while (Date.now() < end) {
   const s = await p.evaluate(() => { const g = window.game; const q = g.world.value; return { phase: g.outcome.value ? 'payslip' : q?.phase ?? 'none', id: g.beat.value, cover: q?.hero.identity === 'cover' }; });
   if (s.phase === 'play') {
-    if (s.cover && !shown.includes('cover')) { shown += 'cover'; await p.waitForTimeout(900); await shot('cover'); }
-    if (Date.now() > next) { await shot('play'); next = Date.now() + every; }
+    if (!flag('noshots') && s.cover && !shown.includes('cover')) { shown += 'cover'; await p.waitForTimeout(900); await shot('cover'); }
+    if (!flag('noshots') && Date.now() > next) { await shot('play'); next = Date.now() + every; }
   } else if (s.phase === 'payslip') { await p.waitForTimeout(2500); await shot('payslip'); break; }
   else if (s.phase === 'won') { await p.waitForTimeout(2500); await shot('won'); await p.evaluate(() => window.game.endRun()); }
   else if (s.phase === 'draft' || s.phase === 'favour' || s.phase === 'chest') {
-    if (!shown.includes(s.phase)) { shown += s.phase; await p.waitForTimeout(1400); await shot(s.phase); }
+    if (!flag('noshots') && !shown.includes(s.phase)) { shown += s.phase; await p.waitForTimeout(1400); await shot(s.phase); }
     await p.evaluate(() => { const g = window.game; const q = g.world.value; if (q.phase === 'draft') q.choose(window.bot.pick()); else if (q.phase === 'favour') q.chooseFavour(0); else if (q.phase === 'chest') q.closeChest(); g.touched(); });
   }
   await p.waitForTimeout(60);

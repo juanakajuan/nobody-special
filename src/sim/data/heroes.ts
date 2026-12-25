@@ -39,7 +39,7 @@ export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
     id: 'courier', name: 'Theo Marsh', job: 'Bike courier', alias: 'Rush Hour',
     blurb: 'Breaks the sound barrier. Still gets one-star reviews.',
     start: 'slipstream', maxHp: 100, speed: 6.3, mods: { moveSpeed: 0.1 },
-    growth: { every: 8, max: 5, mods: { moveSpeed: 0.04, haste: 0.03 }, text: '+4% speed and +3% haste every 8 levels' },
+    growth: { every: 8, max: 5, mods: { moveSpeed: 0.03, haste: 0.03 }, text: '+3% speed and +3% haste every 8 levels' },
     trait: 'Moves 10% faster', coverName: 'Running late', coverText: 'Moves 45% faster in cover.',
     perk: { kind: 'speed', mult: 1.45 }, color: '#f2542d', accent: '#ffd23f',
   },

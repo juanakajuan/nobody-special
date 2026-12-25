@@ -77,7 +77,7 @@ export interface StageDef {
 export const STAGES: Readonly<Record<StageId, StageDef>> = {
   lantern: {
     id: 'lantern', name: 'Lantern Row', text: 'The old market street. Everyone here is three weeks behind on rent.',
-    villain: 'landlord', lieutenant: 'superintendent', halfW: null, halfH: 21, density: 0.62, threat: 1, wages: 1,
+    villain: 'landlord', lieutenant: 'superintendent', halfW: null, halfH: 21, density: 0.62, threat: 1.06, wages: 1,
     props: [['stall', 5], ['lamp', 4], ['scooter', 3], ['crates', 5], ['bench', 3], ['planter', 3], ['vending', 2], ['fountain', 0.6]],
     waves: [
       { from: 0, mix: [['bailiff', 1]], rate: 0.93, floor: 7 },
@@ -93,7 +93,7 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
   },
   interchange: {
     id: 'interchange', name: 'The Interchange', text: 'Forty metres up, six lanes across, and nobody has moved since Tuesday.',
-    villain: 'gridlock', lieutenant: 'roadrage', halfW: 20, halfH: null, density: 0.66, threat: 1.15, wages: 1.25,
+    villain: 'gridlock', lieutenant: 'roadrage', halfW: 20, halfH: null, density: 0.66, threat: 1.36, wages: 1.25,
     props: [['car', 6], ['van', 2.4], ['bus', 0.8], ['barrier_block', 3], ['roadsign', 2], ['barrels', 2.4], ['tollbooth', 0.6]],
     waves: [
       { from: 0, mix: [['cone', 1]], rate: 1.05, floor: 9 },
@@ -109,7 +109,7 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
   },
   towers: {
     id: 'towers', name: 'Meridian Towers', text: 'The roof of the tallest office in the city. The lights are always on.',
-    villain: 'auditor', lieutenant: 'hr', halfW: 40, halfH: 40, density: 0.55, threat: 1.22, wages: 1.5,
+    villain: 'auditor', lieutenant: 'hr', halfW: 40, halfH: 40, density: 0.55, threat: 1.16, wages: 1.5,
     props: [['desk', 5], ['aircon', 3], ['copier', 3], ['cooler', 3], ['skylight', 1.6], ['antenna', 0.9], ['helipad_light', 2]],
     waves: [
       { from: 0, mix: [['intern', 1]], rate: 1.18, floor: 10 },
@@ -125,7 +125,7 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
   },
   pier: {
     id: 'pier', name: 'Harold\'s Pier', text: 'Closed for the season. The rides did not get the message.',
-    villain: 'harold', lieutenant: 'carousel', halfW: null, halfH: 23, density: 0.58, threat: 1.85, wages: 1.8,
+    villain: 'harold', lieutenant: 'carousel', halfW: null, halfH: 23, density: 0.58, threat: 2.2, wages: 1.8,
     props: [['ticketbooth', 1.6], ['popcorn', 4], ['striker', 1.6], ['rowboat', 3], ['stringpole', 4], ['teacupride', 0.9], ['prizewall', 2.4], ['crates', 3]],
     waves: [
       { from: 0, mix: [['mascot', 1]], rate: 1.12, floor: 10 },

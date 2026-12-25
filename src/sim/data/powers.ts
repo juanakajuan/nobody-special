@@ -48,7 +48,7 @@ export const POWERS: Readonly<Record<PowerId, PowerDef>> = {
     id: 'arcflash', name: 'Arc Flash', kind: 'Shot', text: 'Lightning strikes the nearest enemy and jumps between others.',
     base: p(13, 1.3, 8.5, 1, 4, 0, 0, 0),
     levels: [{ pierce: 1 }, { dmg: 5 }, { cd: -0.2 }, { pierce: 2 }, { count: 1 }, { dmg: 8, pierce: 1 }],
-    evo: { name: 'Grid Failure', gear: 'cord', text: 'Every strike leaves a live puddle on the ground.', params: { dmg: 0, pierce: 2, count: 1, dur: 1.8, area: 1.5 } },
+    evo: { name: 'Grid Failure', gear: 'cord', text: 'Every strike leaves a live puddle on the ground.', params: { dmg: 2, pierce: 3, count: 0, dur: 2, area: 1.5 } },
   },
   heartbeat: {
     id: 'heartbeat', name: 'Heartbeat', kind: 'Area', text: 'A pulse rolls out from your chest and shoves everything back.',
