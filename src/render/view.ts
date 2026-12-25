@@ -62,7 +62,7 @@ export class GameView {
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
     this.renderer.setClearColor('#1c1a33');
     this.renderer.sortObjects = true;
-    this.fx = new FxView(tier);
+    this.fx = new FxView(tier, enemyLook);
     this.scene.add(this.fx.group);
     this.apply(settings);
   }
@@ -77,7 +77,7 @@ export class GameView {
     this.tier = t;
     this.scene.remove(this.fx.group);
     this.fx.dispose();
-    this.fx = new FxView(t);
+    this.fx = new FxView(t, enemyLook);
     this.scene.add(this.fx.group);
     for (const b of [...this.enemies.values(), this.heroBatch, this.coverBatch, this.doubles]) b?.setShadows(t !== 'low');
     const id = this.stageId;
@@ -128,7 +128,7 @@ export class GameView {
     this.setHero(w.cfg.hero);
     this.scene.remove(this.fx.group);
     this.fx.dispose();
-    this.fx = new FxView(this.tier);
+    this.fx = new FxView(this.tier, enemyLook);
     this.scene.add(this.fx.group);
     this.apply(this.settings);
     this.focus.set(0, 0, 0);
@@ -210,7 +210,7 @@ export class GameView {
       const frozen = e.freezeT[i]! > 0 ? 1 : e.slow[i]! > 0.4 ? 0.3 : 0;
       this.batchFor(e.type[i]!).push(
         x, e.z[i]!, z, e.face[i]!, e.walked[i]!, frozen === 1 ? 0 : Math.min(1, moving / 2.6), act, e.scale[i]!,
-        e.flash[i]!, frozen, Math.min(1, e.age[i]! / 0.4), 0,
+        Math.max(0, e.flash[i]!) * (ENEMIES[ENEMY_IDS[e.type[i]!]!].boss ? 0.5 : 1), frozen, Math.min(1, e.age[i]! / 0.4), 0,
       );
     }
     for (const b of this.enemies.values()) b.end();

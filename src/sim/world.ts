@@ -21,6 +21,8 @@ import {
 } from './types';
 
 export const STEP = 1 / 60;
+/** Seconds a puddle left by a boss lasts once it has landed. */
+export const PUDDLE_LIFE = 4.5;
 /** The night runs 9 pm to 6 am. One in-game hour is 100 seconds. */
 export const NIGHT = 900;
 export const HOUR = 100;
@@ -424,7 +426,7 @@ export class World {
     const z = this.zones;
     const glue = ZONE_KINDS.indexOf('h_glue');
     for (let i = 0; i < z.n; i++) {
-      if (z.kind[i] === glue && dist2(z.x[i]!, z.y[i]!, this.hero.x, this.hero.y) < z.r[i]! * z.r[i]!) return true;
+      if (z.kind[i] === glue && z.t[i]! > z.life[i]! - PUDDLE_LIFE && dist2(z.x[i]!, z.y[i]!, this.hero.x, this.hero.y) < z.r[i]! * z.r[i]!) return true;
     }
     return false;
   }
@@ -565,7 +567,7 @@ export class World {
     }
     if (e.freezeT[i]! > 0) dmg *= 1.15;
     e.hp[i]! -= dmg;
-    if (!o.quiet) e.flash[i] = 1;
+    if (!o.quiet && e.flash[i] === 0) e.flash[i] = 1;
     this.tally.damage += dmg;
     if (o.ambush) this.ambushDealt += dmg;
     const own = this.powers.find((p) => p.id === src);

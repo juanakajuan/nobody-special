@@ -33,6 +33,7 @@ export class EnemyPool {
   /** Metres walked. Drives the walk cycle. */
   readonly walked = f32(MAX_ENEMIES);
   /** 1 right after a hit, fades to 0. */
+  /** 1 when hit, falling. Below 0 it is resting and cannot flash again, so a figure under constant fire keeps its colours. */
   readonly flash = f32(MAX_ENEMIES);
   /** Seconds since it appeared. The entrance takes 0.45 s, during which it cannot act. */
   readonly age = f32(MAX_ENEMIES);

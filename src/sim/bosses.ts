@@ -2,7 +2,7 @@ import { ENEMIES } from './data/enemies';
 import { EState } from './pools';
 import { ENEMY_IDS, type EnemyId, type ShotKind } from './types';
 import { hitHero } from './enemies';
-import { dist2, hpCurve, SPAWN_RX, type World } from './world';
+import { dist2, hpCurve, PUDDLE_LIFE, SPAWN_RX, type World } from './world';
 
 /** One attack. Bosses are lists of these with different numbers, so each fight reads differently. */
 type Move =
@@ -257,7 +257,7 @@ function run(w: World, b: BossBrain, def: BossDef, i: number, dt: number): void 
         const c = w.clamp(g.x + w.hero.vx * 0.35 + w.rng.range(-near, near), g.y + w.hero.vy * 0.35 + w.rng.range(-near, near) * 0.8, 1);
         w.addZone('w_circle', c.x, c.y, m.r, m.delay, dmg * 0.8);
         if (m.leaves) {
-          const z = w.addZone(m.leaves, c.x, c.y, m.r * 0.85, m.delay + 4.5, dmg * 0.4);
+          const z = w.addZone(m.leaves, c.x, c.y, m.r * 0.85, m.delay + PUDDLE_LIFE, dmg * 0.4);
           if (z >= 0) w.zones.tick[z] = m.delay + 0.3;
         }
         if (++b.beat >= m.count) end();

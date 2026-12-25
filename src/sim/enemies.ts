@@ -20,7 +20,10 @@ export function updateEnemies(w: World, dt: number): void {
     const b = def.behaviour;
     e.px[i] = e.x[i]!; e.py[i] = e.y[i]!;
     e.age[i]! += dt;
-    if (e.flash[i]! > 0) e.flash[i] = Math.max(0, e.flash[i]! - dt * 7);
+    if (e.flash[i] !== 0) {
+      const f = e.flash[i]! - dt * 7;
+      e.flash[i] = f < -0.7 ? 0 : f;
+    }
     if (e.burnT[i]! > 0) {
       e.burnT[i]! -= dt;
       w.hurtEnemy(i, e.burnDps[i]! * dt, 'burn', { quiet: true, raw: true });
@@ -296,7 +299,7 @@ function bowl(w: World, i: number, domino: boolean): void {
   let hits = 0;
   for (let k = 0; k < f.n && hits < 2; k++) {
     const j = f.at[k]!;
-    if (j === i || e.flash[j]! > 0.55) continue;
+    if (j === i || e.flash[j] !== 0) continue;
     hits++;
     w.hurtEnemy(j, (domino ? 16 : 9) + w.hero.level * 0.6, 'favour', { angle: Math.atan2(e.ky[i]!, e.kx[i]!), knock: 4 });
   }
