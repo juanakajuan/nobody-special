@@ -1,0 +1,32 @@
+{
+  "name": "nobody-special",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "balance": "tsx tools/balance.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/overpass": "^5.3.1",
+    "@fontsource-variable/overpass-mono": "^5.3.1",
+    "@fontsource/shantell-sans": "^5.3.1",
+    "@preact/signals": "^2.12.0",
+    "preact": "^11.3.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "playwright": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

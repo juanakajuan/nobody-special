@@ -1,0 +1,51 @@
+reveal	1.6	Superhero power reveal: deep sub bass boom with sharp whip crack attack and bright energy shimmer tail, punchy video game sound effect
+cover	0.8	Quick cloth jacket whoosh, coat thrown on, soft low muffled swish, everything goes quiet, stealth activate, video game
+blown	0.9	Stealth broken alert sting, two sharp tense string stabs, spotted, video game
+hits	2.0	Four separate short punchy body impact hits with half second gaps, meaty low thud, dry, video game combat
+pops	2.0	Four separate short satisfying cartoon crunch pops with half second gaps, enemy defeated, dry, video game
+zap	0.7	Short crackling electric arc zap, lightning snap, dry, video game
+heartbeat	0.8	Single deep heartbeat thump with warm low resonance pulse, video game
+clang	0.6	Metal road sign thrown and clanging, single hit, bright, dry
+vines	0.8	Plants rapidly growing out of soil, creaking vines and leaves rustle burst, short
+carcrash	1.4	Car dropped from height smashing on asphalt, heavy metal crunch and glass
+sonic	0.7	Low muted sound wave pulse, bass whoomp, air pressure push, short
+swipes	1.5	Three separate very fast sharp claw swipes through air with gaps, dry
+laser	1.0	Focused heat ray beam, sizzling hot laser burst, video game
+ice	0.8	Sharp icy frost burst, ice crystals cracking, short, video game
+throws	1.5	Three separate short light whooshes of a thrown object with gaps, dry
+chain	0.7	Grappling hook fired with chain rattle and metal catch, short
+meteor	1.4	Small meteor falling whistle then heavy impact explosion, video game
+paper	0.6	Bundle of newspapers thrown, quick paper flutter and slap
+explosion	1.6	Big punchy explosion with debris, warm low end, stylised video game
+smash	0.9	Wooden crates and glass smashed apart, short, dry
+levelup	1.3	Uplifting level up chime, warm vibraphone arpeggio rising three notes with brass swell, video game
+chest	1.6	Treasure box latch opens then magical warm glow reveal, rewarding, video game
+evolve	2.2	Epic power transformation, rising energy swell into triumphant brass hit, video game
+bossin	2.4	Ominous boss arrival, low brass horn blast with deep taiko drum hit, dread
+bossdown	2.4	Huge boss defeated, slow heavy collapse, boom, then relieved shimmering tail
+radio	1.0	Police radio scanner squelch, static click and two beeps, short
+won	1.3	Short triumphant success fanfare, three brass notes, playful
+lost	1.1	Short sad failure, two descending muted trumpet notes, comedic
+hurt	0.5	Short muffled body hit with low thud, player damaged
+click	0.5	Single soft tactile button click, wooden, user interface
+confirm	0.5	Short pleasant confirm blip, warm marimba two notes, user interface
+meow	0.8	Single short curious cat meow, clean, close
+dawn	3.2	Peaceful sunrise victory jingle, birds chirping, warm brass and vibraphone resolve to major chord
+defeat	2.4	Slow melancholic defeat, low piano chord with fading upright bass note
+gulp	0.5	Quick satisfying bite and gulp, eating, short
+tick	0.5	Single clock tick, dry, crisp, tense
+gem	0.5	Very short soft glassy pluck, tiny crystal pickup, high pitch, dry
+magnet	1.0	Magnetic whirr sucking many small crystals together, rising, video game
+warn	0.7	Danger warning telegraph, short rising tension tone, low, video game
+wind	0.8	Fast speedster dash whoosh, doppler, short
+i_bass	1.0	Single upright double bass pizzicato note, low E, dry studio recording, one note only
+i_vibes	1.6	Single vibraphone note, C4, soft mallet, jazz, one note only, clean ring out
+i_brass	0.9	Single short big band brass section stab, one staccato chord hit, tight, dry
+i_trumpet	1.0	Single sustained muted trumpet note, C4, film noir jazz, one note, dry
+i_guitar	1.4	Single tremolo surf electric guitar note, low E string, spring reverb, spy movie, one note only
+i_kick	0.5	Single acoustic jazz kick drum hit, tight, dry, one hit
+i_snare	0.5	Single funk snare drum hit, tight crisp, dry, one hit
+i_hat	0.5	Single closed hi-hat hit, crisp, dry, very short
+i_bongo	0.5	Single bongo drum hit, warm, dry
+i_piano	1.6	Single low grand piano note, C3, dark, noir film, one note only, ring out
+i_organ	1.2	Single hammond organ note C4, warm, steady, one note only

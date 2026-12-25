@@ -1,0 +1,6 @@
+.audit
+dist
+.env*
+*.local
+node_modules
+shots
