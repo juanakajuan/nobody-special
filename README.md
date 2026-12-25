@@ -9,7 +9,9 @@ Your powers fire by themselves. You have one button, and it takes your **mask of
 where you vanished. While you are in cover your powers bank their shots and suspicion climbs. Walk into the crowd, put
 the mask back on, and everything goes off at once. Wait too long and your cover is blown.
 
-## Play
+**[Play it in your browser](https://nobody-special.juanix.workers.dev)**, on a phone or a computer.
+
+## Run it yourself
 
 ```sh
 npm install
