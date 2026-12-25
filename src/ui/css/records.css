@@ -1,0 +1,45 @@
+.records { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1.5rem; }
+.records-one { display: grid; min-height: 0; }
+.nights { display: grid; gap: 0.9rem; align-content: start; min-height: 0; padding: 0.3rem 0.6rem 0.6rem 0.3rem; }
+/* A time card: one clipped corner and a row of holes on the left. */
+.timecard { position: relative; display: grid; grid-template: auto auto / 5.4rem minmax(9rem, 1fr) auto auto; align-items: center; gap: 0.35rem 1.1rem; background: var(--manila); padding: 0.7rem 1rem 0.7rem 1.9rem; }
+.timecard { clip-path: polygon(0 0, calc(100% - 1.4rem) 0, 100% 1.4rem, 100% 100%, 0 100%); }
+.timecard.won { background: #f3dc9f; }
+.timecard::before { content: ''; position: absolute; left: 0.65rem; top: 0.9rem; bottom: 0.9rem; border-left: 0.55rem dotted var(--ink-2); }
+.timecard figure { grid-row: 1 / 3; width: 5.4rem; height: 6rem; }
+.tc-who { display: grid; gap: 0.1rem; line-height: 1.15; }
+.tc-who h3 { font-size: 1.4rem; }
+.timecard small { color: #4a4560; }
+.tc-out { display: grid; justify-items: center; gap: 0.5rem; }
+.tc-out b { font: 700 1.05rem/1 var(--mono); }
+.stamp.ok { color: var(--pine); transform: rotate(-4deg); }
+.timecard dl { display: flex; gap: 1.1rem; }
+.timecard dl div { display: grid; text-align: right; }
+.timecard dt { font-size: 0.82rem; color: #4a4560; line-height: 1.1; }
+.timecard dd { font: 700 1.15rem/1.1 var(--mono); }
+.timecard .build { grid-column: 2 / -1; display: flex; gap: 0.8rem; flex-wrap: wrap; }
+.timecard .tile { width: 2.1rem; height: 2.1rem; }
+.timecard .tile > .ico { width: 1.7rem !important; height: 1.7rem !important; }
+.timecard .tile.gear { width: 1.8rem; height: 2.1rem; background: var(--paper); }
+.timecard .tile.gear > .ico { width: 1.3rem !important; height: 1.3rem !important; }
+.ui[data-nav='on'] .timecard:focus { outline-offset: -0.24rem; }
+.ledgers { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1.1rem; min-height: 0; }
+.ledger { padding: 1.1rem 1.3rem; }
+.ledgers > :last-child { max-height: 13rem; }
+.ledger h2 { border-bottom: 0.2rem solid var(--ink); padding-bottom: 0.2rem; }
+.ledger dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.36rem 0 0.2rem; border-bottom: 0.07rem solid var(--line); }
+.ledger dd { font: 700 1rem/1.1 var(--mono); text-align: right; }
+.ledger .best { background: var(--yellow); box-shadow: 0.5rem 0 0 var(--yellow), -0.5rem 0 0 var(--yellow); }
+.empty { padding: 1.6rem; display: grid; gap: 0.5rem; }
+[data-form='short'] .records-one .ledger dl { columns: 2; column-gap: 2rem; }
+[data-form='short'] .ledger dl div { break-inside: avoid; }
+[data-form='short'] .timecard figure { width: 4.4rem; height: 5rem; }
+[data-form='short'] .timecard { grid-template-columns: 4.4rem minmax(9rem, 1fr) auto auto; }
+[data-form='tall'] .timecard { grid-template: auto auto auto / 4rem minmax(0, 1fr) auto; gap: 0.5rem 0.7rem; padding: 0.7rem 0.8rem 0.7rem 1.6rem; }
+[data-form='tall'] .timecard::before { left: 0.5rem; }
+[data-form='tall'] .timecard figure { grid-row: 1; width: 4rem; height: 4.6rem; }
+[data-form='tall'] .timecard dl { grid-column: 1 / -1; justify-content: space-between; }
+[data-form='tall'] .timecard dl div { text-align: left; }
+[data-form='tall'] .timecard .build { grid-column: 1 / -1; gap: 0.4rem; }
+[data-form='tall'] .tc-who h3 { font-size: 1.2rem; }
+[data-form='tall'] .stamp { font-size: 0.85rem; }

@@ -1,0 +1,26 @@
+/* Cork, flat, in a painted frame. */
+.board { background: #c08f58; border: 0.7rem solid #7c4a2d; box-shadow: 0.35rem 0.45rem 0 var(--drop); }
+.notices { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1.5rem 1.2rem; padding: 1.4rem 1.3rem; align-items: start; }
+.notice { position: relative; display: flex; flex-direction: column; gap: 0.45rem; background: var(--paper); padding: 1.75rem 1rem 0.9rem; min-height: 11rem; box-shadow: 0.18rem 0.24rem 0 rgb(28 26 51 / 30%); }
+.notice:nth-child(3n + 1) { transform: rotate(-0.9deg); }
+.notice:nth-child(4n + 2) { transform: rotate(0.8deg); background: var(--white); }
+.notice:nth-child(5n) { background: #e6ecdc; }
+.notice:nth-child(7n + 3) { background: #f7e3a8; }
+.notice.done { background: #e9dfcc; }
+.pin { position: absolute; top: 0.45rem; left: 50%; width: 0.85rem; height: 0.85rem; margin-left: -0.42rem; border-radius: 50%; background: var(--orange); box-shadow: 0.12rem 0.16rem 0 rgb(28 26 51 / 45%); }
+.notice:nth-child(even) .pin { background: var(--teal); }
+.notice h3 { font-size: 1.28rem; }
+.notice > p { line-height: 1.25; }
+.notice .sticker { position: absolute; top: -0.5rem; right: -0.4rem; transform: rotate(9deg); font-size: 0.95rem; background: var(--yellow); box-shadow: 0 0 0 0.12rem var(--ink); }
+.progress { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: center; }
+.progress small { font: 600 0.82rem/1 var(--mono); }
+.reward { margin-top: auto; display: flex; align-items: center; gap: 0.7rem; border-top: 0.09rem dashed var(--ink); padding-top: 0.55rem; min-height: 3.1rem; }
+.reward p { display: grid; line-height: 1.15; }
+.reward small { color: var(--ink-soft); }
+.reward .stamp { margin-left: auto; font-size: 0.95rem; }
+.mug { flex: none; overflow: hidden; background: var(--mint); }
+[data-form='short'] .notices { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); padding: 1rem 0.9rem; gap: 1.1rem 0.9rem; }
+[data-form='short'] .board { border-width: 0.45rem; }
+[data-form='tall'] .notices { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); padding: 1.1rem 0.8rem; }
+[data-form='tall'] .board { border-width: 0.45rem; }
+[data-form='tall'] .notice { min-height: 0; }

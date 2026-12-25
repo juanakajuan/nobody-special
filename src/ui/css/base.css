@@ -1,0 +1,61 @@
+.ui {
+  --ink: #1c1a33;
+  --ink-2: #35325a;
+  --ink-soft: #57526e;
+  --paper: #f7efe0;
+  --white: #fffbf2;
+  --line: #cdc0a6;
+  --manila: #e8ca8e;
+  --manila-2: #d5b273;
+  --yellow: #ffc83d;
+  --orange: #f2542d;
+  --rust: #972a0a;
+  --teal: #1d7f7f;
+  --pine: #125c5c;
+  --mint: #cfe2d4;
+  --blush: #f5cfc0;
+  --drop: rgb(28 26 51 / 38%);
+  --hand: 'Shantell Sans', cursive;
+  --mono: 'Overpass Mono Variable', ui-monospace, monospace;
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font: 400 1rem/1.35 'Overpass Variable', system-ui, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+}
+.ui *, .ui *::before, .ui *::after { box-sizing: border-box; }
+/* Resets carry no weight, so any class can override them. */
+:where(.ui) :where(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; }
+:where(.ui) :where(ul, ol) { list-style: none; }
+:where(.ui) :where(h1, h2, h3) { font-weight: 900; letter-spacing: -0.022em; line-height: 1; text-wrap: balance; }
+:where(.ui h1) { font-size: 2.4rem; }
+:where(.ui h2) { font-size: 1.5rem; }
+:where(.ui h3) { font-size: 1.12rem; }
+:where(.ui button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; touch-action: manipulation; border-radius: 0; }
+:where(.ui button:disabled) { cursor: default; }
+:where(.ui small) { font-size: 0.82rem; }
+:where(.ui b) { font-weight: 800; }
+.ui [data-scroll] { overflow: hidden auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
+.ui :focus { outline: none; }
+.ui[data-nav='on'] :focus, .ui :focus-visible:is(textarea) { outline: 0.24rem solid var(--orange); outline-offset: 0.16rem; z-index: 3; }
+:where([data-form='short'] h1) { font-size: 1.7rem; }
+:where([data-form='tall'] h1) { font-size: 1.9rem; }
+
+.ico { display: inline-grid; grid-template: 100% / 100%; flex: none; }
+.ico > svg, .ico > img { width: 100%; height: 100%; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui *, .ui *::before, .ui *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

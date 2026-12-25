@@ -1,9 +1,9 @@
 /**
  * Plays the real game in a browser with the bot at the wheel, and takes pictures.
  * node tools/play.mjs <outdir> [--hero nurse] [--stage pier] [--minute 8] [--secs 20] [--every 4] [--size 1280x720] [--touch] [--meta full] [--die] [--keep]
- *  --minute  skips ahead without drawing    --die  one health left    --all  opens every hero and district    --slow 4  pretends the processor is 4 times slower    --noshots  only measure
+ *  --minute  skips ahead without drawing    --die  one health left    --all  opens every hero and district    --slow 4  pretends the processor is 4 times slower    --noshots  only measure    --firefox, --webkit  another browser
  */
-import { chromium, firefox } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const args = process.argv.slice(2);
 const out = args[0];
@@ -12,8 +12,8 @@ const flag = (k) => args.includes(`--${k}`);
 const [w, h] = opt('size', '1280x720').split('x').map(Number);
 const touch = flag('touch');
 mkdirSync(out, { recursive: true });
-const ff = flag('firefox');
-const b = ff ? await firefox.launch() : await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium', args: ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', ...(flag('uncap') ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : [])] });
+const ff = flag('firefox') || flag('webkit');
+const b = ff ? await (flag('webkit') ? webkit : firefox).launch() : await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium', args: ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', ...(flag('uncap') ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : [])] });
 const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, ...(ff ? {} : { isMobile: touch }), deviceScaleFactor: Number(opt('dpr', touch ? 2 : 1)) });
 const p = await ctx.newPage();
 const seen = new Set();

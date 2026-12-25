@@ -341,7 +341,7 @@ const BUILD: Readonly<Record<PropId, (k: Toy) => void>> = {
     k.group({ at: [-0.12, 0.96, -0.36], rot: [-0.42, 0, 0] }, () => k.slab(0.92, 0.09, 0.74, '#e6e6da', { at: [0, 0.05, 0.37] }));
     k.brick(0.18, 0.03, 0.4, '#26304c', { at: [0.44, 0.945, 0.08] });
     k.brick(0.1, 0.04, 0.1, '#ffb84a', { at: [0.44, 0.95, 0.18], glow: 1 });
-    for (let i = 0; i < 3; i++) k.brick(0.34, 0.01, 0.26, '#fbf6e6', { at: [0.4 + i * 0.05, 0.05 + i * 0.012, 0.5 + i * 0.02 - 0.12], rot: [0, i * 0.5, 0] });
+    for (let i = 0; i < 3; i++) k.brick(0.34, 0.01, 0.26, '#fbf6e6', { at: [0.34 + i * 0.04, 0.05 + i * 0.012, 0.32 + i * 0.02], rot: [0, i * 0.5, 0] });
   },
   cooler: (k) => {
     k.slab(0.52, 0.94, 0.5, '#e3e5dc', { at: [0, 0.49, 0], cut: 0.05 });
@@ -396,11 +396,11 @@ const BUILD: Readonly<Record<PropId, (k: Toy) => void>> = {
     for (let i = 0; i < 8; i++) {
       const a0 = (i / 8) * Math.PI * 2 + Math.PI / 8; const a1 = a0 + Math.PI / 4;
       const p = (a: number, r: number, y: number): readonly [number, number, number] => [Math.cos(a) * r, y, Math.sin(a) * r * 0.92];
-      k.add(facets([[p(a0, 1.05, 2.0), p(a1, 1.05, 2.0), p(a1, 0.07, 2.72), p(a0, 0.07, 2.72)], [p(a0, 1.05, 2.0), p(a1, 1.05, 2.0), p(a1, 1.02, 1.82), p(a0, 1.02, 1.82)]], () => [0, 1.2, 0]), i % 2 === 0 ? red : CREAM);
+      k.add(facets([[p(a0, 0.98, 2.0), p(a1, 0.98, 2.0), p(a1, 0.07, 2.72), p(a0, 0.07, 2.72)], [p(a0, 0.98, 2.0), p(a1, 0.98, 2.0), p(a1, 0.96, 1.82), p(a0, 0.96, 1.82)]], () => [0, 1.2, 0]), i % 2 === 0 ? red : CREAM);
     }
     k.rod([0, 2.6, 0], [0, 3.0, 0], 0.03, '#2c2943');
     k.plate([[0, 0], [0.36, 0.09], [0, 0.2]], 0.02, '#ffc83d', { at: [0.02, 2.8, 0] });
-    bulbs(k, around(8, 1.06, 1.9, 0).map(([x, y, z]) => [x, y, z * 0.92] as const), 0.06, FAIR);
+    bulbs(k, around(8, 0.94, 1.9, 0).map(([x, y, z]) => [x, y, z * 0.92] as const), 0.06, FAIR);
   },
   popcorn: (k) => {
     const red = '#cf4e31';
@@ -454,7 +454,7 @@ const BUILD: Readonly<Record<PropId, (k: Toy) => void>> = {
     k.lathe([[0.001, 0], [2.4, 0], [2.48, 0.08], [2.48, 0.3], [2.36, 0.36], [2.0, 0.36]], '#3f8a86', { seg: 18 });
     k.tube(2.1, 2.1, 0.02, '#e8d4a6', { at: [0, 0.37, 0], seg: 18 });
     k.tube(1.86, 1.86, 0.02, '#cf6a45', { at: [0, 0.38, 0], seg: 18 });
-    bulbs(k, around(12, 2.44, 0.38), 0.07, FAIR);
+    bulbs(k, around(8, 2.44, 0.38), 0.08, FAIR);
     const cups = ['#f0b13a', '#e9ddc0', '#74b8a4', '#e07b52'];
     around(4, 1.32, 0.42, 0.78).forEach(([x, y, z], i) => {
       const pivot = [x, 0, z] as const;
