@@ -46,9 +46,9 @@ export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
   electrician: {
     id: 'electrician', name: 'Walt Brandvold', job: 'Electrician', alias: 'Live Wire',
     blurb: 'Thirty-one years on the grid. The grid started it.',
-    start: 'arcflash', maxHp: 120, speed: 5.5, mods: { bank: 1 },
-    growth: { every: 10, max: 4, mods: { crit: 0.04 }, text: '+4% critical chance every 10 levels' },
-    trait: 'Banks 1 extra shot per power', coverName: 'Meter reading', coverText: 'Powers bank shots 60% faster in cover.',
+    start: 'arcflash', maxHp: 130, speed: 5.5, mods: { bank: 1, armor: 1 },
+    growth: { every: 10, max: 4, mods: { crit: 0.04, damage: 0.03 }, text: '+4% critical chance and +3% damage every 10 levels' },
+    trait: 'Banks 1 extra shot per power, and has 1 armour', coverName: 'Meter reading', coverText: 'Powers bank shots 60% faster in cover.',
     perk: { kind: 'charge', mult: 1.6 }, color: '#ffc21a', accent: '#1f7ae0',
   },
   nurse: {
@@ -86,9 +86,9 @@ export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
   librarian: {
     id: 'librarian', name: 'Odette Finch', job: 'Librarian', alias: 'Hush',
     blurb: 'You will hear a pin drop. Then you will hear nothing.',
-    start: 'quiet', maxHp: 100, speed: 5.4, mods: { xp: 0.1 },
-    growth: { every: 10, max: 4, mods: { haste: 0.05 }, text: '+5% haste every 10 levels' },
-    trait: 'Gains 10% more experience', coverName: 'Inside voice', coverText: 'Suspicion builds 40% slower.',
+    start: 'quiet', maxHp: 110, speed: 5.4, mods: { xp: 0.1, haste: 0.08 },
+    growth: { every: 10, max: 4, mods: { haste: 0.06 }, text: '+6% haste every 10 levels' },
+    trait: 'Gains 10% more experience, and has 8% haste', coverName: 'Inside voice', coverText: 'Suspicion builds 40% slower.',
     perk: { kind: 'hush', suspicion: 0.6 }, color: '#7b5ea7', accent: '#f6c667',
   },
   teacher: {
