@@ -9,7 +9,8 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "balance": "tsx tools/balance.ts"
+    "balance": "tsx tools/balance.ts",
+    "deploy": "bash tools/deploy.sh"
   },
   "dependencies": {
     "@fontsource-variable/overpass": "^5.3.1",
@@ -20,9 +21,11 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
+    "cf": "^1.4.0",
     "playwright": "^1.66.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",

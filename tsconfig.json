@@ -8,5 +8,5 @@
     "jsx": "react-jsx", "jsxImportSource": "preact",
     "types": ["vite/client", "node"], "skipLibCheck": true, "noEmit": true, "isolatedModules": true
   },
-  "include": ["src", "tools", "tests", "vite.config.ts"]
+  "include": ["src", "tools", "tests", "vite.config.ts", "cloudflare.config.ts"]
 }

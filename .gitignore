@@ -4,3 +4,7 @@ dist
 *.local
 node_modules
 shots
+.cloudflare
+# ElevenLabs lets these ship inside the game but not as loose files, so they stay out of the public repository.
+audio-src
+public/audio

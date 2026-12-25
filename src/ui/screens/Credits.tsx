@@ -7,6 +7,7 @@ const ROWS: readonly (readonly [string, string, string?])[] = [
   ['Signs and forms', 'Overpass and Overpass Mono', 'Delve Withrington and Red Hat. SIL Open Font License.'],
   ['Handwriting', 'Shantell Sans', 'Shantell Martin and Arrow Type. SIL Open Font License.'],
   ['Sound', 'Sound effects by ElevenLabs, elevenlabs.io'],
+  ['Build', __BUILD__],
 ];
 export function Credits({ onBack }: { onBack: () => void }) {
   return (
