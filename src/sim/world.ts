@@ -40,6 +40,8 @@ export interface RunConfig {
   readonly powers: readonly PowerId[];
   readonly gear: readonly GearId[];
   readonly daily: boolean;
+  /** Share of incoming damage taken, from the comfort settings. */
+  readonly assist?: number;
 }
 
 export interface Input {
@@ -672,7 +674,7 @@ export class World {
       if (ff?.evolved) this.blasts.push({ x: h.x, y: h.y, r: 5 * this.stats.area, dmg: ff.params.dmg * 6, src: 'forcefield', delay: 0, knock: 12, freeze: 0, ambush: false });
       return;
     }
-    let dmg = Math.max(1, raw * (this.has('glasscannon') ? 1.35 : 1) - this.stats.armor);
+    let dmg = Math.max(1, raw * (this.cfg.assist ?? 1) * (this.has('glasscannon') ? 1.35 : 1) - this.stats.armor);
     if (dmg >= h.hp && this.has('insurance') && this.insuranceT <= 0) {
       this.insuranceT = 90;
       dmg = Math.max(0, h.hp - 1);

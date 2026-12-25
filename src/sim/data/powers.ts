@@ -100,7 +100,7 @@ export const POWERS: Readonly<Record<PowerId, PowerDef>> = {
   },
   heatvision: {
     id: 'heatvision', name: 'Heat Vision', kind: 'Beam', text: 'A sweeping beam that sets everything along it alight.',
-    base: p(11, 3.2, 8, 1, 0, 0.9, 1.5, 0),
+    base: p(14, 3.2, 8, 1, 0, 0.9, 1.5, 0),
     levels: [{ dmg: 2 }, { dur: 0.2 }, { area: 1.2 }, { dmg: 3 }, { cd: -0.5 }, { dur: 0.3, dmg: 3 }],
     evo: { name: 'High Noon', gear: 'thermos', text: 'Two beams sweep a full circle.', params: { dmg: 12, count: 1, dur: 0.6, speed: 1.8, area: 1 } },
   },

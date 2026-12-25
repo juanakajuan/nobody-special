@@ -7,6 +7,12 @@ const SEED = SHOT_KINDS.indexOf('seed');
 const PLANET = SHOT_KINDS.indexOf('planet');
 const TAU = Math.PI * 2;
 
+/** How close an enemy must be before an aimed power fires. 0 means its own area. */
+const REACH: Partial<Record<PowerId, number>> = {
+  arcflash: 0, quiet: 0, coldsnap: 0, haymaker: 0, claws: 0, heatvision: 0, clothesline: 0, heartbeat: 0,
+  stopsign: 10, creepers: 9, cartoss: 10, fallingstar: 10, discs: 11, junkyard: 9, extra: 7, umbrella: 12,
+};
+
 export function updatePowers(w: World, dt: number): void {
   const masked = w.hero.identity === 'masked';
   const haste = w.hasteNow();
@@ -19,6 +25,9 @@ export function updatePowers(w: World, dt: number): void {
     if (p.id === 'longshadow' && Math.hypot(w.hero.vx, w.hero.vy) < 0.8) { p.timer = Math.min(p.timer, 0.1); if (w.rng.chance(1 - dt * 1.2)) continue; }
     p.timer -= dt * haste;
     if (p.timer <= 0) {
+      // Aimed powers wait for something to aim at instead of wasting the shot.
+      const reach = REACH[p.id];
+      if (reach !== undefined && w.countNear(w.hero.x, w.hero.y, reach === 0 ? p.params.area * w.stats.area + 0.5 : reach) === 0) { p.timer = 0.08; continue; }
       p.timer += Math.max(0.1, p.params.cd);
       if (p.timer < 0) p.timer = 0;
       castPower(w, p, false);

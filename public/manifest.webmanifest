@@ -1,0 +1,16 @@
+{
+  "name": "Nobody Special",
+  "short_name": "Nobody Special",
+  "description": "Save the city. Clock in at nine.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#1c1a33",
+  "theme_color": "#1c1a33",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
