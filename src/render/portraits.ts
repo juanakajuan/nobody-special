@@ -7,10 +7,9 @@ const cache = new Map<string, string>();
 let studio: { r: WebGLRenderer; scene: Scene; cam: PerspectiveCamera } | null = null;
 
 /** Renders one model on a transparent background and keeps the picture. */
-export function portrait(key: string, look: UnitLook | undefined, big: boolean): string {
+export function portrait(key: string, look: UnitLook, big: boolean): string {
   const have = cache.get(key);
   if (have) return have;
-  if (!look) return '';
   studio ??= (() => {
     const r = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     r.outputColorSpace = LinearSRGBColorSpace;

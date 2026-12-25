@@ -3,8 +3,10 @@ import { AudioDirector } from '../audio';
 import { newProfile, exportCode, importCode, loadProfile, saveProfile, type Action, type Profile, type Settings } from '../meta/profile';
 import { dailyConfig, heroesOpen, recordRun, runConfig, stagesOpen, topRank } from '../meta/record';
 import { SHOP, SHOP_IDS, shopPrice, type ShopId } from '../meta/shop';
-import { allLooks, GameView, type Tier } from '../render/view';
+import { enemyLook, GameView, type Tier } from '../render/view';
+import { heroLook } from '../render/models/heroes';
 import { portrait } from '../render/portraits';
+import { ENEMY_IDS, HERO_IDS } from '../sim/types';
 import { NIGHT, STEP, World, type Input, type RunConfig } from '../sim/world';
 import type { App, Nav, RunOutcome, Screen, Selection, UiSound } from './api';
 import { InputHub } from './input';
@@ -322,9 +324,10 @@ export class Game implements App {
   // ---- small things --------------------------------------------------------
 
   portrait(kind: 'hero' | 'cover' | 'enemy', id: string): string {
-    const l = allLooks();
-    const look = kind === 'enemy' ? l.enemy[id] : l.hero[`${id}:${kind === 'hero' ? 'masked' : 'cover'}`];
-    return portrait(`${kind}:${id}`, look, kind !== 'enemy');
+    const enemy = ENEMY_IDS.find((e) => e === id);
+    const hero = HERO_IDS.find((h) => h === id);
+    if (kind === 'enemy') return enemy ? portrait(`enemy:${enemy}`, enemyLook(enemy), false) : '';
+    return hero ? portrait(`${kind}:${hero}`, heroLook(`${hero}:${kind === 'hero' ? 'masked' : 'cover'}`), true) : '';
   }
   sound(name: UiSound): void {
     this.audio.ui(name);

@@ -7,9 +7,9 @@ import type { World } from '../sim/world';
 import type { Settings } from '../meta/profile';
 import { atmosphere } from './atmosphere';
 import { FxView } from './fx';
-import { bossLooks } from './models/bosses';
-import { enemyLooks } from './models/enemies';
-import { heroLooks } from './models/heroes';
+import { bossLook, type BossId } from './models/bosses';
+import { crowdLook } from './models/enemies';
+import { heroLook, type HeroLookKey } from './models/heroes';
 import { StageView } from './stage';
 import { noFlash, UnitBatch, type UnitLook } from './units';
 
@@ -24,12 +24,8 @@ const lerpAngle = (a: number, b: number, t: number): number => {
   return a + d * t;
 };
 
-/** Built once and shared by the game, the title scene and the portraits. */
-let looks: { hero: Record<string, UnitLook>; enemy: Record<string, UnitLook> } | null = null;
-export function allLooks(): { hero: Record<string, UnitLook>; enemy: Record<string, UnitLook> } {
-  looks ??= { hero: heroLooks(), enemy: { ...enemyLooks(), ...bossLooks() } };
-  return looks;
-}
+const isBoss = (id: EnemyId): id is BossId => ENEMIES[id].boss !== undefined;
+export const enemyLook = (id: EnemyId): UnitLook => (isBoss(id) ? bossLook(id) : crowdLook(id));
 
 /** Draws the game. Reads the world, never writes to it. */
 export class GameView {
@@ -117,11 +113,8 @@ export class GameView {
     if (this.heroKey === id) return;
     this.heroKey = id;
     for (const b of [this.heroBatch, this.coverBatch, this.doubles]) if (b) { this.scene.remove(b.group); b.dispose(); }
-    const l = allLooks().hero;
-    const make = (key: string, n: number): UnitBatch | null => {
-      const look = l[key];
-      if (!look) return null;
-      const b = new UnitBatch(look, n, { shadow: this.tier !== 'low' });
+    const make = (key: HeroLookKey, n: number): UnitBatch => {
+      const b = new UnitBatch(heroLook(key), n, { shadow: this.tier !== 'low' });
       this.scene.add(b.group);
       return b;
     };
@@ -152,13 +145,11 @@ export class GameView {
     if (e.t === 'bossIn' || (e.t === 'bossDown' && e.final)) this.punch = -1;
   }
 
-  private batchFor(type: number): UnitBatch | null {
+  private batchFor(type: number): UnitBatch {
     const have = this.enemies.get(type);
     if (have) return have;
     const id = ENEMY_IDS[type]!;
-    const look = allLooks().enemy[id];
-    if (!look) return null;
-    const b = new UnitBatch(look, ENEMIES[id].boss ? 4 : 420, { shadow: this.tier !== 'low' });
+    const b = new UnitBatch(enemyLook(id), ENEMIES[id].boss ? 4 : 420, { shadow: this.tier !== 'low' });
     this.enemies.set(type, b);
     this.scene.add(b.group);
     return b;
@@ -213,13 +204,12 @@ export class GameView {
       const x = lerp(e.px[i]!, e.x[i]!, alpha);
       const z = lerp(e.py[i]!, e.y[i]!, alpha);
       if (Math.abs(x - this.look.x) > reach || Math.abs(z - this.look.z) > reach) continue;
-      const def = ENEMIES[ENEMY_IDS[e.type[i]!] as EnemyId];
       const moving = Math.hypot(e.x[i]! - e.px[i]!, e.y[i]! - e.py[i]!) * 60;
       const st = e.state[i] as EState;
       const act = st === EState.Windup ? -1 : st === EState.Act || st === EState.Air ? 1 : 0;
       const frozen = e.freezeT[i]! > 0 ? 1 : e.slow[i]! > 0.4 ? 0.3 : 0;
-      this.batchFor(e.type[i]!)?.push(
-        x, e.z[i]! + (def.behaviour.kind === 'fly' ? 0.35 : 0), z, e.face[i]!, e.walked[i]!, frozen === 1 ? 0 : Math.min(1, moving / 2.6), act, e.scale[i]!,
+      this.batchFor(e.type[i]!).push(
+        x, e.z[i]!, z, e.face[i]!, e.walked[i]!, frozen === 1 ? 0 : Math.min(1, moving / 2.6), act, e.scale[i]!,
         e.flash[i]!, frozen, Math.min(1, e.age[i]! / 0.4), 0,
       );
     }
