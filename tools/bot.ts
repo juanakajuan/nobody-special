@@ -11,6 +11,10 @@ export function think(w: World, o: BotOptions, mem: { a: number; t: number; x: n
   if (mem.t-- > 0) return { mx: mem.x, my: mem.y, mask: maskNow(w, o) };
   mem.t = Math.round(11 - o.skill * 7);
   let best = -Infinity;
+  const near = w.query(h.x, h.y, 7);
+  const crowd: number[] = [];
+  for (let q = 0; q < Math.min(near.n, 60); q++) crowd.push(near.at[q]!);
+  const speed = h.def.speed * w.stats.moveSpeed;
   const cover = h.identity === 'cover';
   for (let k = 0; k < 17; k++) {
     const a = (k / 16) * Math.PI * 2;
@@ -24,10 +28,7 @@ export function think(w: World, o: BotOptions, mem: { a: number; t: number; x: n
       const y = h.y + dy * d;
       const c = w.clamp(x, y, 1.2);
       if (c.x !== x || c.y !== y) score -= 2.5 * wt;
-      if (!cover) {
-        const f = w.query(x, y, 1.5);
-        for (let q = 0; q < Math.min(f.n, 12); q++) score -= wt * (0.8 + e.radius[f.at[q]!]!);
-      }
+      else if (d < 4 && w.collide(x, y, 0.5).hit) score -= 2 * wt;
       for (let i = 0; i < w.shots.n; i++) {
         if (!w.shots.hostile[i]) continue;
         const sx = w.shots.x[i]! + w.shots.vx[i]! * d * 0.18;
@@ -42,6 +43,26 @@ export function think(w: World, o: BotOptions, mem: { a: number; t: number; x: n
           const al = rx * c2 + ry * s2;
           if (al > 0 && al < w.zones.len[i]! && Math.abs(-rx * s2 + ry * c2) < w.zones.r[i]! + 0.6) score -= 3.5 * wt;
         }
+      }
+    }
+    if (!cover) {
+      // Walk this way for 1.4 s with everyone chasing, and see how close they get.
+      for (const i of crowd) {
+        let ex = e.x[i]!; let ey = e.y[i]!;
+        const reach = e.radius[i]! * 0.9 + 0.36;
+        const st = e.state[i]!;
+        const dashing = st === 1 || st === 2;
+        let worst = 9;
+        let when = 0;
+        for (let t = 0.12; t <= 1.45; t += 0.19) {
+          const hx = h.x + dx * speed * t; const hy = h.y + dy * speed * t;
+          const l = Math.hypot(hx - ex, hy - ey) || 1;
+          const v = (dashing ? 11 : e.speed[i]!) * 0.19;
+          if (dashing) { ex += e.tx[i]! * v; ey += e.ty[i]! * v; } else { ex += ((hx - ex) / l) * v; ey += ((hy - ey) / l) * v; }
+          const gap = Math.hypot(hx - ex, hy - ey) - reach;
+          if (gap < worst) { worst = gap; when = t; }
+        }
+        score -= worst < 0.15 ? 7 - when * 3 : 0.5 / (worst + 0.35);
       }
     }
     const pull = (x: number, y: number, k2: number): void => { const l = Math.hypot(x - h.x, y - h.y) || 1; score += (((x - h.x) * dx + (y - h.y) * dy) / l) * k2; };

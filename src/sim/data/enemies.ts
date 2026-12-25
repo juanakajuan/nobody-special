@@ -71,13 +71,13 @@ const rows: Record<EnemyId, Row> = {
   clown: { name: 'Juggler', blurb: 'Always throws. Never catches.', hp: 32, speed: 2.6, dmg: 9, radius: 0.42, height: 1.9, xp: 2, heft: 0.1, behaviour: { kind: 'shoot', range: 8.5, every: 2.6, shot: 'e_ball', shotSpeed: 6.5, count: 2, spread: 0.35 } },
   teacup: { name: 'Teacup', blurb: 'You must be this tall to survive.', hp: 55, speed: 3.0, dmg: 13, radius: 0.8, height: 1.3, xp: 3, heft: 0.4, behaviour: { kind: 'spin', speed: 5.2 } },
 
-  superintendent: { name: 'The Superintendent', blurb: 'Will get to it on Monday.', hp: 1900, speed: 2.7, dmg: 18, radius: 1.3, height: 3.6, xp: 60, heft: 0.95, boss: 'lieutenant', behaviour: { kind: 'boss' } },
+  superintendent: { name: 'The Superintendent', blurb: 'Will get to it on Monday.', hp: 1500, speed: 2.7, dmg: 14, radius: 1.3, height: 3.6, xp: 60, heft: 0.95, boss: 'lieutenant', behaviour: { kind: 'boss' } },
   landlord: { name: 'The Landlord', blurb: 'Owns the building. Wants the street.', hp: 9000, speed: 2.9, dmg: 24, radius: 1.8, height: 5.2, xp: 0, heft: 1, boss: 'finale', behaviour: { kind: 'boss' } },
-  roadrage: { name: 'Road Rage', blurb: 'Has been behind you since the on-ramp.', hp: 2000, speed: 3.4, dmg: 20, radius: 1.4, height: 2.4, xp: 60, heft: 0.95, boss: 'lieutenant', behaviour: { kind: 'boss' } },
+  roadrage: { name: 'Road Rage', blurb: 'Has been behind you since the on-ramp.', hp: 1600, speed: 3.4, dmg: 15, radius: 1.4, height: 2.4, xp: 60, heft: 0.95, boss: 'lieutenant', behaviour: { kind: 'boss' } },
   gridlock: { name: 'Gridlock', blurb: 'Eleven lanes. None of them move.', hp: 9500, speed: 2.5, dmg: 24, radius: 2.0, height: 5.4, xp: 0, heft: 1, boss: 'finale', behaviour: { kind: 'boss' } },
-  hr: { name: 'Human Resources', blurb: 'This is just an informal chat.', hp: 1900, speed: 3.0, dmg: 17, radius: 1.1, height: 3.4, xp: 60, heft: 0.9, boss: 'lieutenant', behaviour: { kind: 'boss' } },
+  hr: { name: 'Human Resources', blurb: 'This is just an informal chat.', hp: 1500, speed: 3.0, dmg: 14, radius: 1.1, height: 3.4, xp: 60, heft: 0.9, boss: 'lieutenant', behaviour: { kind: 'boss' } },
   auditor: { name: 'The Auditor', blurb: 'Has noticed some irregularities in you.', hp: 9000, speed: 3.0, dmg: 23, radius: 1.5, height: 5.4, xp: 0, heft: 1, boss: 'finale', behaviour: { kind: 'boss' } },
-  carousel: { name: 'The Carousel', blurb: 'The ride that never ends.', hp: 2200, speed: 2.6, dmg: 18, radius: 1.8, height: 3.4, xp: 60, heft: 1, boss: 'lieutenant', behaviour: { kind: 'boss' } },
+  carousel: { name: 'The Carousel', blurb: 'The ride that never ends.', hp: 1700, speed: 2.6, dmg: 14, radius: 1.8, height: 3.4, xp: 60, heft: 1, boss: 'lieutenant', behaviour: { kind: 'boss' } },
   harold: { name: 'Happy Harold', blurb: 'Having the best day of his life. Every day. Forever.', hp: 10000, speed: 3.0, dmg: 25, radius: 1.8, height: 5.2, xp: 0, heft: 1, boss: 'finale', behaviour: { kind: 'boss' } },
 };
 

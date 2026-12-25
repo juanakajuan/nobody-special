@@ -2,7 +2,7 @@ import { ENEMIES } from './data/enemies';
 import { EState } from './pools';
 import { ENEMY_IDS, type EnemyId, type ShotKind } from './types';
 import { hitHero } from './enemies';
-import { dist2, SPAWN_RX, type World } from './world';
+import { dist2, hpCurve, SPAWN_RX, type World } from './world';
 
 /** One attack. Bosses are lists of these with different numbers, so each fight reads differently. */
 type Move =
@@ -120,7 +120,7 @@ export function startBoss(w: World, id: EnemyId): void {
   const m = w.minutes;
   // Boss health is tuned on its own curve, so cancel the ordinary one.
   const want = (def.boss === 'finale' ? 2.4 : guest ? 2.9 : 1) * w.rank.bossHp;
-  const i = w.spawnEnemy(id, c.x, c.y, { hpMult: want / (1 + 0.2 * m + 0.045 * m * m) });
+  const i = w.spawnEnemy(id, c.x, c.y, { hpMult: want / hpCurve(m) });
   if (i < 0) return;
   e.scale[i] = 1;
   w.bosses.push({ uid: e.uid[i]!, id, move: null, t: 2.2, beat: 0, last: '', angle: 0, phase: 0, step: 'idle', elapsed: 0 });

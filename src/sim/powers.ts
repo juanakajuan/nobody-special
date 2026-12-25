@@ -277,7 +277,7 @@ function chain(w: World, p: OwnedPower, first: number, used: Set<number>, ambush
     pts.push(x, y);
     w.hurtEnemy(i, dmg, 'arcflash', { angle: Math.atan2(y - pts[pts.length - 3]!, x - pts[pts.length - 4]!), knock: 1, ambush });
     w.stunEnemy(i, 0.12);
-    if (p.evolved && k % 3 === 0 && w.zones.n < 80) w.addZone('shockpool', x, y, 1.5 * w.stats.area, p.params.dur * w.stats.duration, p.params.dmg * 0.3, 'arcflash', true, ambush);
+    if (p.evolved && k % 3 === 0 && w.zones.n < 80) w.addZone('shockpool', x, y, 1.5 * w.stats.area, p.params.dur * w.stats.duration, p.params.dmg * 0.2, 'arcflash', true, ambush);
     dmg *= 0.92;
     i = w.nearest(x, y, 4.2 * Math.sqrt(w.stats.area), used);
   }

@@ -615,7 +615,7 @@ export class World {
     if (this.has('compost') && t.kills % 25 === 0) this.addZone('vines', x, y, 1.9, 3.5, 10, 'creepers');
     // Vines spread, ice shatters.
     const vines = this.powers.find((p) => p.id === 'creepers');
-    if (vines?.evolved && this.zones.n < 90 && e.slowT[i]! > 0 && this.rng.chance(0.25)) {
+    if (vines?.evolved && this.zones.n < 90 && e.slowT[i]! > 0 && this.rng.chance(0.16)) {
       this.addZone('vines', x, y, vines.params.area * 0.7 * this.stats.area, 1.8 * this.stats.duration, vines.params.dmg * 0.8, 'creepers', true);
     }
     const ice = this.powers.find((p) => p.id === 'coldsnap');
@@ -764,13 +764,13 @@ export class World {
     const m = this.minutes;
     const over = this.endless ? Math.pow(1.35, Math.max(0, (this.time - NIGHT) / 60)) : 1;
     const elite = opts.elite === true;
-    const curve = 1 + 0.2 * m + 0.045 * m * m;
+    const curve = hpCurve(m);
     const hp = def.hp * curve * this.stage.threat * this.rank.hp * over * (opts.hpMult ?? 1) * (elite ? 9 : 1) * (1 + this.stats.curse);
     const b = this.clamp(x, y, def.radius);
     e.x[i] = e.px[i] = b.x;
     e.y[i] = e.py[i] = b.y;
     e.hp[i] = e.maxHp[i] = hp;
-    e.dmg[i] = def.dmg * (1 + m * 0.055) * (0.65 + this.stage.threat * 0.35) * this.rank.dmg * Math.sqrt(over) * (elite ? 1.4 : 1);
+    e.dmg[i] = def.dmg * (0.85 + m * 0.055) * (0.65 + this.stage.threat * 0.35) * this.rank.dmg * Math.sqrt(over) * (elite ? 1.4 : 1);
     e.speed[i] = def.speed * (1 + Math.min(0.28, m * 0.02)) * this.rank.speed * this.rng.range(0.9, 1.1) * (elite ? 1.08 : 1);
     e.scale[i] = elite ? 1.55 : this.rng.range(0.94, 1.08);
     e.radius[i] = def.radius * (elite ? 1.45 : 1);
@@ -1234,10 +1234,13 @@ const SHOT_INDEX = Object.fromEntries(SHOT_KINDS.map((k, i) => [k, i])) as Recor
 const NONE: StatMods = {};
 const FAVOUR_MODS = (f: FavourId): StatMods => FAVOURS[f].mods ?? NONE;
 
+/** Enemy health over the night, in minutes. Boss health divides this back out. */
+export const hpCurve = (m: number): number => 1 + 0.09 * m + 0.056 * m * m;
+
 export function xpFor(level: number): number {
   if (level < 20) return 4 + level * 5;
-  if (level < 40) return 104 + (level - 20) * 9;
-  return 284 + (level - 40) * 14;
+  if (level < 40) return 104 + (level - 20) * 13;
+  return 364 + (level - 40) * 24;
 }
 export const dist2 = (ax: number, ay: number, bx: number, by: number): number => (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
 const cellOf = (x: number, y: number): number => (Math.floor(x / GRID_CELL) & (GRID - 1)) + (Math.floor(y / GRID_CELL) & (GRID - 1)) * GRID;
