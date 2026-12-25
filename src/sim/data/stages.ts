@@ -85,7 +85,7 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
       { from: 2, mix: [['bailiff', 5], ['mover', 2], ['notice', 1]], rate: 1.57, floor: 21 },
       { from: 3.5, mix: [['bailiff', 4], ['mover', 3], ['locksmith', 1.2], ['spotter', 0.25]], rate: 2.3, floor: 36 },
       { from: 5.2, mix: [['bailiff', 4], ['mover', 3], ['notice', 4], ['sofa', 0.7]], rate: 2.79, floor: 49 },
-      { from: 7, mix: [['mover', 5], ['locksmith', 1.4], ['bomber', 0.7], ['bailiff', 5], ['spotter', 0.25]], rate: 5.6, floor: 112 },
+      { from: 7, mix: [['mover', 5], ['locksmith', 1.4], ['bomber', 0.7], ['bailiff', 5], ['spotter', 0.25]], rate: 4.48, floor: 85 },
       { from: 8.5, mix: [['notice', 6], ['sofa', 1.4], ['mover', 4], ['spotter', 0.2]], rate: 6.9, floor: 150 },
       { from: 10.2, mix: [['bailiff', 7], ['mover', 5], ['sofa', 1.2], ['locksmith', 1.4], ['bomber', 0.7]], rate: 8.9, floor: 206 },
       { from: 12.5, mix: [['mover', 6], ['notice', 5], ['sofa', 2], ['bomber', 1], ['spotter', 0.3], ['locksmith', 1]], rate: 11.2, floor: 270 },
@@ -101,7 +101,7 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
       { from: 2.2, mix: [['cone', 6], ['tailgater', 2], ['barrier', 0.7]], rate: 1.71, floor: 24 },
       { from: 3.6, mix: [['cone', 6], ['signal', 1.2], ['tailgater', 2], ['spotter', 0.25]], rate: 2.46, floor: 39 },
       { from: 5.2, mix: [['cone', 6], ['clamper', 1.6], ['barrier', 1.4], ['bomber', 0.5]], rate: 2.95, floor: 52 },
-      { from: 7, mix: [['tailgater', 4], ['cone', 7], ['signal', 1.4], ['clamper', 1.4], ['spotter', 0.25]], rate: 5.9, floor: 118 },
+      { from: 7, mix: [['tailgater', 4], ['cone', 7], ['signal', 1.4], ['clamper', 1.4], ['spotter', 0.25]], rate: 4.72, floor: 90 },
       { from: 8.6, mix: [['barrier', 3], ['cone', 7], ['tailgater', 3], ['bomber', 1]], rate: 7.2, floor: 156 },
       { from: 10.2, mix: [['cone', 8], ['clamper', 3], ['signal', 1.8], ['tailgater', 3]], rate: 9.2, floor: 211 },
       { from: 12.5, mix: [['tailgater', 6], ['cone', 7], ['barrier', 3], ['clamper', 2], ['signal', 1.4], ['spotter', 0.3]], rate: 11.5, floor: 279 },
@@ -109,7 +109,7 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
   },
   towers: {
     id: 'towers', name: 'Meridian Towers', text: 'The roof of the tallest office in the city. The lights are always on.',
-    villain: 'auditor', lieutenant: 'hr', halfW: 40, halfH: 40, density: 0.55, threat: 1.32, wages: 1.5,
+    villain: 'auditor', lieutenant: 'hr', halfW: 40, halfH: 40, density: 0.55, threat: 1.22, wages: 1.5,
     props: [['desk', 5], ['aircon', 3], ['copier', 3], ['cooler', 3], ['skylight', 1.6], ['antenna', 0.9], ['helipad_light', 2]],
     waves: [
       { from: 0, mix: [['intern', 1]], rate: 1.18, floor: 10 },
@@ -117,7 +117,7 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
       { from: 2.2, mix: [['intern', 6], ['suit', 2.4], ['drone', 1]], rate: 1.84, floor: 26 },
       { from: 3.6, mix: [['intern', 6], ['suit', 2], ['stapler', 1.2], ['spotter', 0.3]], rate: 2.62, floor: 43 },
       { from: 5.2, mix: [['intern', 8], ['suit', 3], ['manager', 0.5], ['drone', 3]], rate: 3.2, floor: 57 },
-      { from: 7, mix: [['suit', 5], ['stapler', 1.6], ['bomber', 1], ['intern', 6], ['spotter', 0.3]], rate: 6.2, floor: 123 },
+      { from: 7, mix: [['suit', 5], ['stapler', 1.6], ['bomber', 1], ['intern', 6], ['spotter', 0.3]], rate: 4.96, floor: 93 },
       { from: 8.6, mix: [['drone', 7], ['suit', 4], ['manager', 0.6], ['intern', 5]], rate: 7.5, floor: 165 },
       { from: 10.2, mix: [['intern', 10], ['suit', 5], ['stapler', 2], ['manager', 0.8]], rate: 9.6, floor: 223 },
       { from: 12.5, mix: [['suit', 7], ['drone', 5], ['stapler', 2], ['manager', 1], ['bomber', 1.2], ['spotter', 0.35]], rate: 11.9, floor: 288 },
@@ -125,7 +125,7 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
   },
   pier: {
     id: 'pier', name: 'Harold\'s Pier', text: 'Closed for the season. The rides did not get the message.',
-    villain: 'harold', lieutenant: 'carousel', halfW: null, halfH: 23, density: 0.58, threat: 1.75, wages: 1.8,
+    villain: 'harold', lieutenant: 'carousel', halfW: null, halfH: 23, density: 0.58, threat: 1.85, wages: 1.8,
     props: [['ticketbooth', 1.6], ['popcorn', 4], ['striker', 1.6], ['rowboat', 3], ['stringpole', 4], ['teacupride', 0.9], ['prizewall', 2.4], ['crates', 3]],
     waves: [
       { from: 0, mix: [['mascot', 1]], rate: 1.12, floor: 10 },
@@ -133,7 +133,7 @@ export const STAGES: Readonly<Record<StageId, StageDef>> = {
       { from: 2.2, mix: [['mascot', 6], ['clown', 1.4], ['balloon', 1.4]], rate: 1.84, floor: 26 },
       { from: 3.6, mix: [['mascot', 6], ['teacup', 1.2], ['clown', 1], ['spotter', 0.3]], rate: 2.62, floor: 43 },
       { from: 5.2, mix: [['mascot', 7], ['balloon', 4], ['claw', 0.7]], rate: 3.2, floor: 57 },
-      { from: 7, mix: [['mascot', 7], ['clown', 2.4], ['teacup', 2], ['bomber', 0.8], ['spotter', 0.3]], rate: 6.2, floor: 126 },
+      { from: 7, mix: [['mascot', 7], ['clown', 2.4], ['teacup', 2], ['bomber', 0.8], ['spotter', 0.3]], rate: 4.96, floor: 96 },
       { from: 8.6, mix: [['balloon', 6], ['mascot', 7], ['claw', 1.2], ['teacup', 1.6]], rate: 7.5, floor: 168 },
       { from: 10.2, mix: [['mascot', 9], ['clown', 3], ['claw', 1.4], ['balloon', 3]], rate: 9.6, floor: 228 },
       { from: 12.5, mix: [['mascot', 8], ['teacup', 3], ['claw', 2], ['clown', 2.4], ['balloon', 4], ['spotter', 0.35]], rate: 12.2, floor: 297 },

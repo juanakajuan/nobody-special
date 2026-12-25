@@ -121,7 +121,7 @@ export function play(cfg: Partial<RunConfig> & { hero: HeroId; stage: StageId; s
   };
 }
 
-function pickCard(w: World): number {
+export function pickCard(w: World): number {
   let best = 0;
   let bs = -1;
   w.draft.forEach((c, i) => {

@@ -5,7 +5,7 @@ import { ellipsoid, Figure, oval, type Rig, type Surface, type V2 } from './figu
 // Theo Marsh, 24. All legs, always leaning into the next junction.
 const RIG: Rig = { hip: [0.7, 0.115], shoulder: [1.17, 0.27], neck: 1.24, head: [0.02, 1.52], tilt: 0.28 };
 const GAIT = { ...WALK, leg: 0.98, arm: 0.95, lean: 0.24, bob: 0.07 };
-const SKIN = '#9a6240'; const DEEP = '#6f412a'; const HAIR = '#2a1b1c';
+const SKIN = '#d29a6b'; const DEEP = '#b0744c'; const HAIR = '#2a1b1c';
 const CHEST: readonly V2[] = [[0.001, 0.68], [0.18, 0.68], [0.195, 0.84], [0.25, 1.04], [0.245, 1.14], [0.14, 1.22], [0.001, 1.25]];
 
 function face(f: Figure, ears: boolean): Surface {

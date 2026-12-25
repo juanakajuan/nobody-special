@@ -184,7 +184,7 @@ export class World {
     byEnemy: {}, usedRevive: 0,
   };
   /** Spawner scratch state. */
-  readonly director = { acc: 0, nextEnforcer: 135, nextSwarm: 95, swarmLeft: 0, swarmAngle: 0, swarmType: 'bailiff' as EnemyId, bossesSent: 0, finaleSent: false };
+  readonly director = { opened: false, acc: 0, nextEnforcer: 135, nextSwarm: 95, swarmLeft: 0, swarmAngle: 0, swarmType: 'bailiff' as EnemyId, bossesSent: 0, finaleSent: false };
   readonly queue: Queued[] = [];
   readonly blasts: { x: number; y: number; r: number; dmg: number; src: DamageSource; delay: number; knock: number; freeze: number; ambush: boolean }[] = [];
   whisper = 0;
@@ -1239,10 +1239,10 @@ const NONE: StatMods = {};
 const FAVOUR_MODS = (f: FavourId): StatMods => FAVOURS[f].mods ?? NONE;
 
 /** Enemy health over the night, in minutes. Boss health divides this back out. */
-export const hpCurve = (m: number): number => 1 + 0.09 * m + 0.056 * m * m;
+export const hpCurve = (m: number): number => 1 + 0.1 * m + 0.051 * m * m;
 
 export function xpFor(level: number): number {
-  if (level < 20) return 4 + level * 5;
+  if (level < 20) return 1 + level * 5 + Math.min(3, level - 1);
   if (level < 40) return 104 + (level - 20) * 13;
   return 364 + (level - 40) * 24;
 }

@@ -17,6 +17,18 @@ export function updateDirector(w: World, dt: number): void {
   const alive = w.enemies.n;
   const cap = Math.min(MAX_ENEMIES - 40, 330 + (w.endless ? 80 : 0));
 
+  // They were already on their way: the first fight starts within seconds.
+  if (!d.opened) {
+    d.opened = true;
+    const n = Math.round(9 * w.rank.spawn);
+    const from = w.rng.angle();
+    for (let k = 0; k < n; k++) {
+      const a = from + (k / n) * Math.PI * 2;
+      const c = w.clamp(w.hero.x + Math.cos(a) * w.rng.range(8.5, 14), w.hero.y + Math.sin(a) * w.rng.range(7, 11), 0.8);
+      w.spawnEnemy(row.mix[0]![0], c.x, c.y);
+    }
+  }
+
   if (alive < cap) {
     const under = alive < row.floor * w.rank.spawn;
     const rate = row.rate * w.rank.spawn * late * (bossUp ? 0.45 : 1) * (under ? 2.4 : 1) * (w.hero.identity === 'cover' ? 0.6 : 1);

@@ -10,7 +10,7 @@ const TAU = Math.PI * 2;
 /** How close an enemy must be before an aimed power fires. 0 means its own area. */
 const REACH: Partial<Record<PowerId, number>> = {
   arcflash: 0, quiet: 0, coldsnap: 0, haymaker: 0, claws: 0, heatvision: 0, clothesline: 0, heartbeat: 0,
-  stopsign: 10, creepers: 9, cartoss: 10, fallingstar: 10, discs: 11, junkyard: 9, extra: 7, umbrella: 12,
+  slipstream: 9, stopsign: 10, creepers: 9, cartoss: 10, fallingstar: 10, discs: 11, junkyard: 9, extra: 7, umbrella: 12,
 };
 
 export function updatePowers(w: World, dt: number): void {
@@ -48,6 +48,15 @@ const aimAt = (w: World, r: number, from: { x: number; y: number } = w.hero): { 
   const i = w.nearest(from.x, from.y, r);
   return i >= 0 ? { i, angle: Math.atan2(w.enemies.y[i]! - from.y, w.enemies.x[i]! - from.x) } : { i, angle: w.hero.aim };
 };
+
+function someoneAhead(w: World, angle: number, r: number): boolean {
+  const f = w.query(w.hero.x, w.hero.y, r);
+  for (let k = 0; k < f.n; k++) {
+    const i = f.at[k]!;
+    if (Math.cos(Math.atan2(w.enemies.y[i]! - w.hero.y, w.enemies.x[i]! - w.hero.x) - angle) > 0.86) return true;
+  }
+  return false;
+}
 
 /** A random enemy on screen, preferring ones with company. */
 function crowdSpot(w: World, r: number, tries: number, radius: number): { x: number; y: number } {
@@ -96,6 +105,7 @@ export function castPower(w: World, p: OwnedPower, ambush: boolean): void {
   switch (p.id) {
     case 'slipstream': {
       const quick = Math.min(1.8, 0.75 + (Math.hypot(h.vx, h.vy) / 5.5) * 0.4);
+      if (!ambush && !someoneAhead(w, angle, 8)) angle = aimAt(w, 10).angle;
       angle += spread;
       for (let k = 0; k < n; k++) {
         const a = p.evolved ? angle + (k / n) * TAU : angle + (k - (n - 1) / 2) * 0.32;
