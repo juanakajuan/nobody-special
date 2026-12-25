@@ -6,7 +6,7 @@ import { HEROES, type HeroDef } from './data/heroes';
 import { paramsAt, POWERS, POWER_MAX, type PowerParams } from './data/powers';
 import { rankMods, type RankMods } from './data/ranks';
 import { CELL, PROPS, propsInCell, STAGES, type PropPlacement, type StageDef } from './data/stages';
-import { EnemyPool, EState, PickupPool, ShotPool, ZonePool } from './pools';
+import { EnemyPool, EState, MAX_ENEMIES, PickupPool, ShotPool, ZonePool } from './pools';
 import { Rng } from './rng';
 import { updateBosses, type BossBrain } from './bosses';
 import { updateCalls, type CallState } from './calls';
@@ -42,6 +42,8 @@ export interface RunConfig {
   readonly powers: readonly PowerId[];
   readonly gear: readonly GearId[];
   readonly daily: boolean;
+  /** The date a daily shift belongs to, however late it ends. */
+  readonly day?: string;
   /** Share of incoming damage taken, from the comfort settings. */
   readonly assist?: number;
 }
@@ -126,6 +128,8 @@ export interface RunStats {
   kills: number; bossKills: number; eliteKills: number;
   wages: number;
   damage: number; taken: number; healed: number;
+  /** When the first hit landed. Infinity until then. */
+  firstHurt: number;
   ambushes: number; bestAmbush: number; blown: number; ambushKills: number;
   callsWon: number; callsLost: number;
   evolutions: number; chests: number; favours: number;
@@ -179,16 +183,20 @@ export class World {
   /** Where the crowd thinks you are while you are in cover. */
   readonly lastSeen = { x: 0, y: 0 };
   readonly tally: RunStats = {
-    kills: 0, bossKills: 0, eliteKills: 0, wages: 0, damage: 0, taken: 0, healed: 0, ambushes: 0, bestAmbush: 0, blown: 0,
+    kills: 0, bossKills: 0, eliteKills: 0, wages: 0, damage: 0, taken: 0, firstHurt: Infinity, healed: 0, ambushes: 0, bestAmbush: 0, blown: 0,
     ambushKills: 0, callsWon: 0, callsLost: 0, evolutions: 0, chests: 0, favours: 0, propsBroken: 0, coverTime: 0, bestStreak: 0,
     byEnemy: {}, usedRevive: 0,
   };
   /** Spawner scratch state. */
-  readonly director = { opened: false, acc: 0, nextEnforcer: 135, nextSwarm: 95, swarmLeft: 0, swarmAngle: 0, swarmType: 'bailiff' as EnemyId, bossesSent: 0, finaleSent: false };
+  readonly director = { opened: false, acc: 0, nextEnforcer: 135, nextSwarm: 95, swarmLeft: 0, swarmAngle: 0, swarmType: 'bailiff' as EnemyId, bossesSent: 0, finaleSent: false, nextBoss: Infinity, extraBosses: 0 };
   readonly queue: Queued[] = [];
   readonly blasts: { x: number; y: number; r: number; dmg: number; src: DamageSource; delay: number; knock: number; freeze: number; ambush: boolean }[] = [];
   whisper = 0;
   ambushT = 0;
+  /** Enemies within 5 m, counted once a step for Crowd Surf. */
+  private crowdNear = 0;
+  /** The tally at the moment the villain fell. A double shift afterwards cannot take that back. */
+  atWin: Readonly<RunStats> | null = null;
   ambushDealt = 0;
   insuranceT = 0;
   potluckT = 0;
@@ -233,7 +241,8 @@ export class World {
     return this.uids++;
   }
   emit(e: SimEvent): void {
-    if (this.events.length < 600) this.events.push(e);
+    // In the busiest moments only hit sparks are dropped, never something that matters.
+    if (this.events.length < (e.t === 'hit' ? 500 : 4000)) this.events.push(e);
   }
   has(f: FavourId): boolean {
     return this.favours.includes(f);
@@ -275,7 +284,7 @@ export class World {
   /** Damage multiplier that depends on the moment. */
   might(): number {
     let m = this.stats.damage;
-    if (this.has('crowdsurf')) m += Math.min(0.4, this.countNear(this.hero.x, this.hero.y, 5) * 0.01);
+    if (this.has('crowdsurf')) m += Math.min(0.4, this.crowdNear * 0.01);
     if (this.has('hazardpay') && this.hero.hp < this.stats.maxHp / 2) m += 0.35;
     if (this.has('overtime')) m += Math.floor(this.clock / HOUR) * 0.05;
     return m;
@@ -335,6 +344,7 @@ export class World {
     this.updateHero(input, dt);
     this.buildGrid();
     this.streamProps();
+    if (this.has('crowdsurf')) this.crowdNear = this.countNear(this.hero.x, this.hero.y, 5);
     updateDirector(this, dt);
     updateEnemies(this, dt);
     updateBosses(this, dt);
@@ -439,6 +449,7 @@ export class World {
     h.coverT = 0; h.suspicion = 0; h.sinceMask = 0;
     h.invuln = Math.max(h.invuln, 0.35);
     this.whisper = 0;
+    this.enemies.passed.fill(0);
     this.lastSeen.x = h.x; this.lastSeen.y = h.y;
     for (const p of this.powers) p.bank = 0;
     this.beams.length = 0;
@@ -473,20 +484,22 @@ export class World {
       if (this.enemies.age[i]! < 0.45) continue;
       near++;
       if (perk.kind === 'halt') this.slowEnemy(i, 0.85, 0.3);
-      if (perk.kind === 'shove') this.hurtEnemy(i, perk.damage * dt * 6, 'reveal', { quiet: true });
-      if (this.enemies.gossip[i] !== 2) {
+      if (perk.kind === 'shove') {
+        const a = Math.atan2(this.enemies.y[i]! - h.y, this.enemies.x[i]! - h.x);
+        this.hurtEnemy(i, perk.damage * dt * 6, 'reveal', { quiet: true, angle: a, knock: 45 * dt });
+      }
+      if (!this.enemies.passed[i]) {
         if (this.has('whisper')) this.whisper = Math.min(0.8, this.whisper + 0.04);
         if (this.has('pickpocket') && this.rng.chance(0.35)) this.addPickup('coin', this.enemies.x[i]!, this.enemies.y[i]!, 1);
-        this.enemies.gossip[i] = 2;
+        this.enemies.passed[i] = 1;
       }
     }
     if (perk.kind === 'halt') {
       const wide = this.query(h.x, h.y, perk.radius);
       for (let k = 0; k < wide.n; k++) this.slowEnemy(wide.at[k]!, 0.75, 0.25);
     }
-    let grow = 1 / (4.6 * s.coverTime);
     const crowd = perk.kind === 'stray' ? 0 : Math.min(near, 8) * 0.028;
-    grow += crowd + (h.watched ? 0.85 : 0);
+    let grow = (1 / 4.6 + crowd) / s.coverTime + (h.watched ? 0.85 : 0);
     if (perk.kind === 'hush') grow *= perk.suspicion;
     if (this.has('badge') && h.coverT < 2) grow = 0;
     h.suspicion += grow * this.rank.suspicion * dt;
@@ -576,7 +589,7 @@ export class World {
       const f = o.knock * (1 - def.heft) * (e.elite[i] ? 0.4 : 1);
       e.kx[i]! += Math.cos(o.angle) * f;
       e.ky[i]! += Math.sin(o.angle) * f;
-      if (Math.abs(f) > 9) e.thrown[i] = 0.35;
+      if (Math.abs(f) > (this.has('domino') ? 2.5 : 9)) e.thrown[i] = 0.35;
     }
     if (o.ambush && this.has('gossip')) e.gossip[i] = 1;
     if (!o.quiet || dmg >= 1) this.emit({ t: 'hit', x: e.x[i]!, y: e.y[i]!, dmg, crit, enemy: def.id, source: src });
@@ -642,6 +655,9 @@ export class World {
     if (final && !this.endless) {
       const pay = 150 * this.wageRate();
       this.tally.wages += pay;
+      if (this.ambushT > 0) this.tally.bestAmbush = Math.max(this.tally.bestAmbush, Math.round(this.ambushDealt));
+      this.hero.hp = Math.max(1, this.hero.hp);
+      this.atWin = structuredClone(this.tally);
       this.phase = 'won';
       this.emit({ t: 'end', won: true });
       return;
@@ -663,6 +679,8 @@ export class World {
     this.endless = true;
     this.phase = 'play';
     this.director.nextEnforcer = this.time + 20;
+    this.director.nextBoss = this.time + 75;
+    this.nextCall = this.time + 30;
   }
 
   hurtHero(raw: number, quietly = false): void {
@@ -684,6 +702,7 @@ export class World {
     }
     h.hp -= dmg;
     this.tally.taken += dmg;
+    this.tally.firstHurt = Math.min(this.tally.firstHurt, this.time);
     h.invuln = Math.max(h.invuln, 0.42);
     h.hurtFlash = 1;
     if (!quietly) this.emit({ t: 'heroHurt', x: h.x, y: h.y, dmg });
@@ -762,9 +781,11 @@ export class World {
 
   spawnEnemy(id: EnemyId, x: number, y: number, opts: { elite?: boolean; hpMult?: number } = {}): number {
     const e = this.enemies;
+    const def = ENEMIES[id];
+    // The last few places are kept for bosses: a night without its villain could never end.
+    if (!def.boss && e.n >= MAX_ENEMIES - 6) return -1;
     const i = e.add();
     if (i < 0) return -1;
-    const def = ENEMIES[id];
     const m = this.minutes;
     const over = this.endless ? Math.pow(1.35, Math.max(0, (this.time - NIGHT) / 60)) : 1;
     const elite = opts.elite === true;
@@ -823,15 +844,12 @@ export class World {
     if (kind.startsWith('xp') && p.n > 70 && this.stackGem(x, y, value, 0.5 + p.n / 160)) return;
     let i = p.add();
     if (i < 0) {
-      // Full: fold the value into an existing gem so nothing earned is lost.
-      for (let k = 0; k < p.n; k++) {
-        if (p.kind[k]! <= 2 && !p.pulled[k]) {
-          if (kind.startsWith('xp')) { p.value[k]! += value; p.kind[k] = Math.max(p.kind[k]!, p.value[k]! >= 20 ? 2 : 1); return; }
-          i = k;
-          break;
-        }
-      }
+      // Full: fold the value into an existing gem so nothing earned is lost. Anything else takes a gem's place, after that gem joins another.
+      if (kind.startsWith('xp')) { this.stackGem(x, y, value, Infinity); return; }
+      for (let k = 0; k < p.n && i < 0; k++) if (p.kind[k]! <= 2 && !p.pulled[k] && !p.dead[k]) i = k;
       if (i < 0) return;
+      p.pulled[i] = 1;
+      if (!this.stackGem(x, y, p.value[i]!, Infinity)) { p.pulled[i] = 0; return; }
     }
     const b = this.clamp(x, y, 0.5);
     p.x[i] = p.px[i] = b.x; p.y[i] = p.py[i] = b.y;
@@ -895,7 +913,8 @@ export class World {
         for (let i = 0; i < this.pickups.n; i++) if (this.pickups.kind[i]! <= 3 && !this.pickups.pulled[i]) { this.pickups.pulled[i] = 1; this.pickups.speed[i] = 4; }
         break;
       case 'coffee':
-        for (const p of this.powers) for (let i = 0; i < 4; i++) this.queue.push({ power: p, at: this.time + 0.1 + i * 0.22, ambush: false });
+        if (this.hero.identity === 'cover') for (const p of this.powers) p.bank = Math.min(this.stats.bank, p.bank + 4);
+        else for (const p of this.powers) for (let i = 0; i < 4; i++) this.queue.push({ power: p, at: this.time + 0.1 + i * 0.22, ambush: false });
         break;
       case 'chest':
         this.pendingChests++;
@@ -1232,7 +1251,7 @@ export class World {
     const roll = this.rng.next() / this.stats.luck;
     if (roll < 0.045) this.addPickup('magnet', p.x, p.y, 1);
     else if (roll < 0.075) this.addPickup('coffee', p.x, p.y, 1);
-    else if (roll < 0.2) this.addPickup('food', p.x, p.y, 25);
+    else if (roll < (this.has('potluck') ? 0.325 : 0.2)) this.addPickup('food', p.x, p.y, 25);
     else if (roll < 0.7) this.addPickup('coin', p.x, p.y, 2);
   }
 

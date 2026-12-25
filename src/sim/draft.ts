@@ -24,7 +24,7 @@ function candidates(w: World): { card: Pick; weight: number }[] {
   const fullP = w.powers.length >= w.maxPowers;
   const fullG = w.gear.length >= GEAR_SLOTS;
   for (const o of w.powers) {
-    if (o.level < POWER_MAX) out.push({ card: { type: 'power', id: o.id, level: o.level + 1, pair: false }, weight: 1.7 });
+    if (o.level < POWER_MAX && !w.banished.has(o.id)) out.push({ card: { type: 'power', id: o.id, level: o.level + 1, pair: false }, weight: 1.7 });
   }
   if (!fullP) {
     for (const id of w.cfg.powers) {
@@ -34,7 +34,7 @@ function candidates(w: World): { card: Pick; weight: number }[] {
     }
   }
   for (const o of w.gear) {
-    if (o.level < GEAR[o.id].max) out.push({ card: { type: 'gear', id: o.id, level: o.level + 1, pair: false }, weight: 1.0 });
+    if (o.level < GEAR[o.id].max && !w.banished.has(o.id)) out.push({ card: { type: 'gear', id: o.id, level: o.level + 1, pair: false }, weight: 1.0 });
   }
   if (!fullG) {
     for (const id of w.cfg.gear) {

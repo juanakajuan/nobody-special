@@ -19,7 +19,7 @@ export interface CallState {
 export function updateCalls(w: World, dt: number): void {
   const c = w.call;
   if (!c) {
-    if (w.time >= w.nextCall && w.bosses.length === 0 && w.clock < 850) start(w);
+    if (w.time >= w.nextCall && w.bosses.length === 0 && (w.clock < 850 || w.endless)) start(w);
     return;
   }
   const h = w.hero;

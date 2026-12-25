@@ -42,7 +42,7 @@ export const POWERS: Readonly<Record<PowerId, PowerDef>> = {
     id: 'slipstream', name: 'Slipstream', kind: 'Melee', text: 'Afterimages sprint at whoever is ahead of you, or closest. The faster you move, the harder they hit.',
     base: p(25, 1.15, 1.2, 1, 99, 0.42, 15, 3),
     levels: [{ dmg: 5 }, { count: 1 }, { dmg: 6, area: 0.15 }, { cd: -0.2 }, { count: 1 }, { dmg: 10, area: 0.2 }],
-    evo: { name: 'Express Lane', gear: 'sneakers', text: 'Afterimages leave in every direction and run twice as far.', params: { dmg: 0, count: 2, dur: 0.3, cd: 0 } },
+    evo: { name: 'Express Lane', gear: 'sneakers', text: 'Afterimages leave in every direction and run much further.', params: { dmg: 0, count: 2, dur: 0.3, cd: 0 } },
   },
   arcflash: {
     id: 'arcflash', name: 'Arc Flash', kind: 'Shot', text: 'Lightning strikes the nearest enemy and jumps between others.',
@@ -66,7 +66,7 @@ export const POWERS: Readonly<Record<PowerId, PowerDef>> = {
     id: 'creepers', name: 'Creepers', kind: 'Area', text: 'Vines burst up under enemies. They slow and keep hurting.',
     base: p(3.6, 2.3, 1.7, 1, 0, 2.6, 0, 0),
     levels: [{ count: 1 }, { dmg: 1.4 }, { area: 0.3 }, { count: 1 }, { dur: 0.8 }, { dmg: 3, area: 0.2 }],
-    evo: { name: 'Perennial', gear: 'lunchbox', text: 'Enemies that fall in the vines grow another patch.', params: { dmg: 1.2, count: 1, dur: 0.6, area: 0.3 } },
+    evo: { name: 'Perennial', gear: 'lunchbox', text: 'Enemies that fall in the vines sometimes grow another patch.', params: { dmg: 1.2, count: 1, dur: 0.6, area: 0.3 } },
   },
   cartoss: {
     id: 'cartoss', name: 'Car Toss', kind: 'Area', text: 'Throws a parked car at the thickest part of the crowd.',
@@ -144,7 +144,7 @@ export const POWERS: Readonly<Record<PowerId, PowerDef>> = {
     id: 'longshadow', name: 'Long Shadow', kind: 'Area', text: 'Your shadow stays behind you and bites whoever steps in it.',
     base: p(12.5, 0.42, 0.95, 1, 0, 2.2, 0, 0),
     levels: [{ dmg: 2 }, { dur: 0.6 }, { area: 0.15 }, { dmg: 3 }, { dur: 0.8 }, { dmg: 3, area: 0.2 }],
-    evo: { name: 'Midnight', gear: 'buspass', text: 'The shadow is wider, lasts longer and holds enemies in place.', params: { dmg: 22, area: 0.4, dur: 1.2 } },
+    evo: { name: 'Midnight', gear: 'buspass', text: 'The shadow is wider, lasts longer and slows enemies to a crawl.', params: { dmg: 22, area: 0.4, dur: 1.2 } },
   },
   haymaker: {
     id: 'haymaker', name: 'Haymaker', kind: 'Melee', text: 'One enormous punch forwards. Launched enemies hurt the ones they hit.',

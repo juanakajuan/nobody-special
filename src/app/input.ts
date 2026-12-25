@@ -15,6 +15,7 @@ export class InputHub {
   private padWas: boolean[] = [];
   private padAxis = { x: 0, y: 0 };
   private repeat = 0;
+  private padIndex = -1;
   /** While set, the next key goes here instead of the game (for rebinding). */
   capture: ((code: string) => void) | null = null;
 
@@ -23,6 +24,11 @@ export class InputHub {
     addEventListener('keyup', (e) => this.down.delete(e.code));
     addEventListener('blur', () => this.release());
     addEventListener('pointerdown', (e) => { this.device.value = e.pointerType === 'mouse' ? 'keyboard' : 'touch'; }, { passive: true, capture: true });
+  }
+  /** Forget taps and the stick, but not keys still held: you keep walking after picking a card. */
+  settle(): void {
+    this.touch = { x: 0, y: 0 };
+    this.maskQueued = false;
   }
   release(): void {
     this.down.clear();
@@ -52,18 +58,18 @@ export class InputHub {
     const typing = e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLInputElement && e.target.type !== 'range' && e.target.type !== 'checkbox');
     if (typing && e.code !== 'Escape') return;
     this.device.value = 'keyboard';
+    this.down.add(e.code);
     if (this.inRun()) {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
       if (!e.repeat && this.is('mask', e.code)) this.maskQueued = true;
-      if (!e.repeat && this.is('pause', e.code)) { this.onPause(); return; }
-      this.down.add(e.code);
+      if (!e.repeat && this.is('pause', e.code)) this.onPause();
       return;
     }
     const map: Partial<Record<string, Nav>> = {
       ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
       Enter: 'ok', Space: 'ok', Escape: 'back', Backspace: 'back', KeyQ: 'tabLeft', KeyE: 'tabRight', KeyR: 'alt1', KeyX: 'alt2',
     };
-    const n = map[e.code];
+    const n = map[e.code] ?? (!e.repeat && this.is('pause', e.code) ? 'back' : undefined);
     if (!n) return;
     // A focused slider keeps its own left and right keys.
     if (e.target instanceof HTMLInputElement && e.target.type === 'range' && (n === 'left' || n === 'right') && e.code.startsWith('Arrow')) return;
@@ -72,9 +78,19 @@ export class InputHub {
     this.nav(n);
   }
 
+  /** The pad in use: whichever was touched last, so a second one left plugged in does not get in the way. */
+  private pad(): Gamepad | undefined {
+    const all = (navigator.getGamepads?.() ?? []).filter((p): p is Gamepad => p !== null && p.connected);
+    const now = all.find((p) => p.index === this.padIndex);
+    const busy = (p: Gamepad): boolean => p.buttons.some((b) => b.pressed) || Math.hypot(p.axes[0] ?? 0, p.axes[1] ?? 0) > 0.5;
+    if (now && busy(now)) return now;
+    const other = all.find((p) => p !== now && busy(p));
+    if (other) { this.padIndex = other.index; this.padWas = []; return other; }
+    return now ?? all[0];
+  }
   /** Reads the gamepad. Call once per frame. */
   poll(dt: number): void {
-    const pad = navigator.getGamepads?.().find((p) => p !== null && p.connected);
+    const pad = this.pad();
     if (!pad) { this.padAxis = { x: 0, y: 0 }; return; }
     const b = pad.buttons.map((x) => x.pressed);
     const hit = (i: number): boolean => (b[i] ?? false) && !(this.padWas[i] ?? false);
@@ -105,7 +121,7 @@ export class InputHub {
   }
   rumble(strong: number, ms: number): void {
     if (this.device.value === 'gamepad') {
-      const pad = navigator.getGamepads?.().find((p) => p !== null && p.connected);
+      const pad = this.pad();
       void pad?.vibrationActuator?.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: strong * 0.6 }).catch(() => undefined);
     } else if (this.device.value === 'touch' && 'vibrate' in navigator) navigator.vibrate(Math.round(ms * Math.min(1, strong + 0.2) * 0.5));
   }

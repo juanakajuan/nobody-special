@@ -2,7 +2,7 @@ import type { WaveRow } from './data/stages';
 import { STAGES } from './data/stages';
 import { startBoss } from './bosses';
 import { MAX_ENEMIES } from './pools';
-import type { EnemyId, StageId } from './types';
+import { STAGE_IDS, type EnemyId } from './types';
 import { NIGHT, SPAWN_RX, SPAWN_RY, type World } from './world';
 
 const ACT_ENDS = [300, 600] as const;
@@ -90,7 +90,12 @@ export function updateDirector(w: World, dt: number): void {
     d.finaleSent = true;
     startBoss(w, w.stage.villain);
   }
-  if (w.endless && w.time > NIGHT + 60 && w.time >= d.nextSwarm - 0.02 && w.bosses.length === 0 && w.rng.chance(0.004)) startBoss(w, guest(w));
+  // Overtime for everyone: somebody new every minute and a half, and every third one is a villain.
+  if (w.endless && w.time >= d.nextBoss && !bossUp) {
+    d.nextBoss = w.time + 90;
+    d.extraBosses++;
+    startBoss(w, d.extraBosses % 3 === 0 ? STAGES[w.rng.pick(STAGE_IDS)].villain : guest(w));
+  }
 }
 
 export function rowAt(rows: readonly WaveRow[], m: number): WaveRow {
@@ -103,7 +108,7 @@ function pickFrom(w: World, row: WaveRow): EnemyId {
   return w.rng.weighted(row.mix, ([id, k]) => (rare && id === 'spotter' ? k * 2 : k))[0];
 }
 function guest(w: World): EnemyId {
-  const others = (Object.keys(STAGES) as StageId[]).filter((s) => s !== w.stage.id);
+  const others = STAGE_IDS.filter((s) => s !== w.stage.id);
   return STAGES[w.rng.pick(others)].lieutenant;
 }
 function promote(w: World, i: number): void {

@@ -1,4 +1,4 @@
-import { ShotMode } from './pools';
+import { HIT_MEMORY, ShotMode } from './pools';
 import { hitHero } from './enemies';
 import { POWER_IDS, SHOT_KINDS, ZONE_KINDS, type PowerId, type ShotKind } from './types';
 import { dist2, type OwnedPower, type World } from './world';
@@ -388,12 +388,18 @@ function launchOrbit(w: World, p: OwnedPower, n: number, r: number, dir: 1 | -1,
 }
 function keepOrbit(w: World, p: OwnedPower): void {
   let have = 0;
-  for (let i = 0; i < w.shots.n; i++) if (w.shots.kind[i] === PLANET && w.shots.mode[i] === ShotMode.Orbit && !w.shots.dead[i]) have++;
+  const r = p.params.area * w.stats.area;
+  for (let i = 0; i < w.shots.n; i++) {
+    if (w.shots.kind[i] !== PLANET || w.shots.mode[i] !== ShotMode.Orbit || w.shots.dead[i]) continue;
+    have++;
+    // Keep up with area gained since the ring was launched.
+    w.shots.b[i] = w.shots.c[i]! > 0 ? r : r * 1.75;
+    w.shots.radius[i] = 0.42 * w.stats.area; w.shots.scale[i] = w.stats.area;
+  }
   const inner = p.params.count + w.stats.amount;
   const outer = inner + 1;
   if (have === inner + outer) return;
   for (let i = 0; i < w.shots.n; i++) if (w.shots.kind[i] === PLANET && w.shots.mode[i] === ShotMode.Orbit) w.shots.dead[i] = 1;
-  const r = p.params.area * w.stats.area;
   launchOrbit(w, p, inner, r, 1, 1e9, false);
   launchOrbit(w, p, outer, r * 1.75, -1, 1e9, false);
 }
@@ -555,7 +561,7 @@ const power255 = (p: number): boolean => p !== 255;
 const seen = new Set<number>();
 function seenBy(w: World, i: number): ReadonlySet<number> {
   seen.clear();
-  for (let k = 0; k < 10; k++) { const u = w.shots.mem[i * 10 + k]!; if (u) seen.add(u); }
+  for (let k = 0; k < HIT_MEMORY; k++) { const u = w.shots.mem[i * HIT_MEMORY + k]!; if (u) seen.add(u); }
   return seen;
 }
 

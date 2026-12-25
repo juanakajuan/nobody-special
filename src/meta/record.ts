@@ -46,7 +46,7 @@ export function recordRun(p: Profile, w: World, wonOnce: boolean, cats: number, 
   }
   if (wonOnce) add(p.winners, cfg.hero);
   if (cfg.daily) {
-    const day = dayKey(now);
+    const day = cfg.day ?? dayKey(now);
     const old = p.daily[day];
     p.daily[day] = { kills: Math.max(old?.kills ?? 0, t.kills), time: Math.max(old?.time ?? 0, Math.round(w.time)), won: wonOnce || (old?.won ?? false) };
   }
@@ -93,9 +93,10 @@ export function runConfig(p: Profile, hero: HeroId, stage: StageId, rank: number
 
 /** Same hero, district and seed for everyone that day, with everything unlocked and no permanent upgrades. */
 export function dailyConfig(now: number): RunConfig {
-  const seed = hashSeed(`nobody-special ${dayKey(now)}`);
+  const day = dayKey(now);
+  const seed = hashSeed(`nobody-special ${day}`);
   return {
-    hero: HERO_IDS[seed % HERO_IDS.length]!, stage: STAGE_IDS[(seed >>> 8) % STAGE_IDS.length]!, rank: (seed >>> 16) % 4, seed, daily: true,
+    hero: HERO_IDS[seed % HERO_IDS.length]!, stage: STAGE_IDS[(seed >>> 8) % STAGE_IDS.length]!, rank: (seed >>> 16) % 4, seed, daily: true, day,
     meta: { damage: 0.1, maxHp: 20, rerolls: 3, banishes: 1, skips: 1 }, powers: [...POWERS_ALL], gear: [...GEAR_ALL],
   };
 }

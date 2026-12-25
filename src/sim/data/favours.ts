@@ -24,7 +24,7 @@ const f = (id: FavourId, name: string, from: string, text: string, mods?: StatMo
 export const FAVOURS: Readonly<Record<FavourId, FavourDef>> = {
   nightowl: f('nightowl', 'Night Owl', 'the bakery on 4th', 'Powers charge 25% faster after midnight and 50% faster after 3 am.'),
   badge: f('badge', 'Borrowed Badge', 'a tired detective', 'Your first two seconds in cover raise no suspicion.'),
-  encore: f('encore', 'Encore', 'the jazz trio', 'Masking up with a full bank fires everything a second time.'),
+  encore: f('encore', 'Encore', 'the jazz trio', 'Mask up with a shot banked for every power, and everything fires twice.'),
   doubleshift: f('doubleshift', 'Double Shift', 'your manager', 'Take twice as long in cover, but it recharges 30% slower.', { coverTime: 1, coverRecharge: -0.3 }),
   whisper: f('whisper', 'Whisper Network', 'the night cleaners', 'Every enemy you pass within arm\'s reach in cover adds 4% to the next ambush.'),
   aftershock: f('aftershock', 'Aftershock', 'a demolition crew', 'The mask-up blast goes off again half a second later.'),
@@ -40,7 +40,7 @@ export const FAVOURS: Readonly<Record<FavourId, FavourDef>> = {
   domino: f('domino', 'Dominoes', 'the pizza place', 'Shoved enemies hurt everyone they run into.'),
   bodyguard: f('bodyguard', 'Bodyguard', 'a bouncer named Dot', 'A bouncer walks with you and hits very hard.'),
   compost: f('compost', 'Compost', 'the community garden', 'Every 25th enemy you defeat grows a patch of vines.'),
-  spotlight: f('spotlight', 'Spotlight', 'a theatre techie', 'Critical hits do 60% more damage.', { critDamage: 0.6, crit: 0.05 }),
+  spotlight: f('spotlight', 'Spotlight', 'a theatre techie', '+60% critical damage and +5% critical chance.', { critDamage: 0.6, crit: 0.05 }),
   overtime: f('overtime', 'Paid Overtime', 'payroll, somehow', 'Gain 5% damage every time the clock strikes the hour.'),
   lostfound: f('lostfound', 'Lost and Found', 'the station master', 'You can carry one more power.'),
   carpool: f('carpool', 'Car Pool', 'a taxi driver', 'A runaway taxi ploughs through the crowd every 12 seconds.'),
@@ -51,5 +51,5 @@ export const FAVOURS: Readonly<Record<FavourId, FavourDef>> = {
   openmic: f('openmic', 'Open Mic', 'a stand-up comic', 'Getting your cover blown now stuns everyone nearby.'),
   neighbourhood: f('neighbourhood', 'Neighbourhood Watch', 'Mrs. Petrakis, 2B', 'Emergencies come more often and pay double.'),
   longcoat: f('longcoat', 'Long Coat', 'the tailor', '+25% area. Move 5% slower.', { area: 0.25, moveSpeed: -0.05 }),
-  bigfinish: f('bigfinish', 'Big Finish', 'the fireworks shop', 'Bank 2 more shots per power, and ambushes hit 20% harder.', { bank: 2, ambush: 0.2 }),
+  bigfinish: f('bigfinish', 'Big Finish', 'the fireworks shop', 'Bank 2 more shots per power. +20% ambush damage.', { bank: 2, ambush: 0.2 }),
 };

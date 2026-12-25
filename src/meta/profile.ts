@@ -130,7 +130,7 @@ export function parseProfile(raw: unknown): Profile {
     totals: Object.fromEntries(Object.keys(d.totals).map((k) => [k, num(tot[k], 0)])) as Profile['totals'],
     history: (Array.isArray(raw.history) ? raw.history : []).filter(isObj).slice(0, 30).map((r) => ({
       hero: oneOf(r.hero, HERO_IDS, 'courier'), stage: oneOf(r.stage, STAGE_IDS, 'lantern'), rank: num(r.rank, 0, 0, 10), won: bool(r.won, false), daily: bool(r.daily, false),
-      time: num(r.time, 0), level: num(r.level, 1), kills: num(r.kills, 0), wages: num(r.wages, 0), at: num(r.at, 0),
+      time: num(r.time, 0), level: num(r.level, 1), kills: num(r.kills, 0), wages: num(r.wages, 0), at: num(r.at, 0, 0, 1e14),
       powers: (Array.isArray(r.powers) ? r.powers : []).filter(isObj).slice(0, 7).map((p) => ({ id: oneOf(p.id, POWER_IDS, 'discs'), level: num(p.level, 1, 1, 7), evolved: bool(p.evolved, false), dealt: num(p.dealt, 0) })),
       gear: (Array.isArray(r.gear) ? r.gear : []).filter(isObj).slice(0, 6).map((g) => ({ id: oneOf(g.id, GEAR_IDS, 'gym'), level: num(g.level, 1, 1, 9) })),
       favours: listOf(r.favours, FAVOUR_IDS),
@@ -157,7 +157,14 @@ export function parseProfile(raw: unknown): Profile {
 export function loadProfile(): Profile {
   try {
     const text = localStorage.getItem(SAVE_KEY);
-    return text ? parseProfile(JSON.parse(text)) : newProfile();
+    if (!text) return newProfile();
+    try {
+      return parseProfile(JSON.parse(text));
+    } catch {
+      // Damaged. Start fresh, but keep the old text in case it can be repaired.
+      localStorage.setItem(`${SAVE_KEY}-damaged`, text);
+      return newProfile();
+    }
   } catch {
     return newProfile();
   }

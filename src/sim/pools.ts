@@ -4,7 +4,8 @@ export const MAX_ENEMIES = 520;
 export const MAX_SHOTS = 900;
 export const MAX_ZONES = 200;
 export const MAX_PICKUPS = 420;
-export const HIT_MEMORY = 10;
+/** Enemies a piercing shot remembers, so that it hits each of them once. */
+export const HIT_MEMORY = 32;
 
 const f32 = (n: number): Float32Array => new Float32Array(n);
 const u8 = (n: number): Uint8Array => new Uint8Array(n);
@@ -32,7 +33,6 @@ export class EnemyPool {
   readonly face = f32(MAX_ENEMIES);
   /** Metres walked. Drives the walk cycle. */
   readonly walked = f32(MAX_ENEMIES);
-  /** 1 right after a hit, fades to 0. */
   /** 1 when hit, falling. Below 0 it is resting and cannot flash again, so a figure under constant fire keeps its colours. */
   readonly flash = f32(MAX_ENEMIES);
   /** Seconds since it appeared. The entrance takes 0.45 s, during which it cannot act. */
@@ -45,12 +45,14 @@ export class EnemyPool {
   readonly burnT = f32(MAX_ENEMIES); readonly burnDps = f32(MAX_ENEMIES);
   readonly rally = f32(MAX_ENEMIES);
   readonly gossip = u8(MAX_ENEMIES);
+  /** Already brushed past during this stretch in cover. */
+  readonly passed = u8(MAX_ENEMIES);
   readonly thrown = f32(MAX_ENEMIES);
   readonly dead = u8(MAX_ENEMIES);
   private readonly all = [
     this.x, this.y, this.px, this.py, this.kx, this.ky, this.z, this.hp, this.maxHp, this.dmg, this.speed, this.radius,
     this.scale, this.type, this.elite, this.uid, this.face, this.walked, this.flash, this.age, this.state, this.timer,
-    this.tx, this.ty, this.slow, this.slowT, this.freezeT, this.stunT, this.burnT, this.burnDps, this.rally, this.gossip,
+    this.tx, this.ty, this.slow, this.slowT, this.freezeT, this.stunT, this.burnT, this.burnDps, this.rally, this.gossip, this.passed,
     this.thrown, this.dead,
   ];
   /** Returns the new index, or -1 when full. */

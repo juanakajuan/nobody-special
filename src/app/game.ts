@@ -1,6 +1,6 @@
 import { batch, signal } from '@preact/signals';
 import { AudioDirector } from '../audio';
-import { newProfile, exportCode, importCode, loadProfile, saveProfile, type Action, type Profile, type Settings } from '../meta/profile';
+import { defaultSettings, newProfile, exportCode, importCode, loadProfile, saveProfile, type Action, type Profile, type Settings } from '../meta/profile';
 import { dailyConfig, heroesOpen, recordRun, runConfig, stagesOpen, topRank } from '../meta/record';
 import { SHOP, SHOP_IDS, shopPrice, type ShopId } from '../meta/shop';
 import { enemyLook, GameView, type Tier } from '../render/view';
@@ -41,6 +41,10 @@ export class Game implements App {
   private frameTime = 0;
   private slowFrames = 0;
   private goodFrames = 0;
+  private firstSlow = 0;
+  private capped = false;
+  private raised = -99;
+  private settled = false;
   private tier: Tier;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -59,11 +63,13 @@ export class Game implements App {
     for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) addEventListener(ev, wake, { passive: true });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
+        this.save(true);
         this.input.release();
         if (this.playing()) this.paused.value = true;
       }
       if (this.profile.value.settings.muteHidden) this.audio.suspend(document.hidden);
     });
+    addEventListener('pagehide', () => this.save(true));
     addEventListener('blur', () => { if (this.playing()) this.paused.value = true; });
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (this.playing()) this.paused.value = true; });
     this.audio.music('title');
@@ -162,8 +168,8 @@ export class Game implements App {
     if (w.phase === this.lastPhase) return;
     this.lastPhase = w.phase;
     this.beat.value++;
-    if (w.phase !== 'play') this.input.release();
-    if (w.phase === 'won') { this.wonOnce = true; this.audio.music('won', w.cfg.stage); }
+    if (w.phase !== 'play') this.input.settle();
+    if (w.phase === 'won') { this.wonOnce = true; this.save(); this.audio.music('won', w.cfg.stage); }
     if (w.phase === 'lost') { this.audio.music('lost', w.cfg.stage); setTimeout(() => { if (this.world.value === w) this.finish(w); }, 1300); }
   }
   /** Lowers resolution, then detail, when 'auto' cannot hold a steady rate. */
@@ -175,9 +181,25 @@ export class Game implements App {
     this.fps.value = Math.round(fps);
     this.frames = 0; this.frameTime = 0;
     if (this.profile.value.settings.quality !== 'auto' || this.screen.value !== 'run' || this.paused.value) return;
-    if (fps < 50) { this.slowFrames++; this.goodFrames = 0; } else { this.goodFrames++; this.slowFrames = 0; }
+    if (fps < (this.capped ? 26 : 50)) { this.slowFrames++; this.goodFrames = 0; } else { this.goodFrames++; this.slowFrames = 0; }
+    // Twenty good seconds earn some sharpness back, unless that was tried and did not last.
+    if (this.goodFrames >= 40 && this.view.dynamicScale < 1 && !this.settled) {
+      this.goodFrames = 0;
+      this.raised = this.time;
+      this.view.dynamicScale = Math.min(1, this.view.dynamicScale + 0.15);
+      this.view.resize(innerWidth, innerHeight);
+    }
     if (this.slowFrames < 4) return;
     this.slowFrames = 0;
+    if (this.time - this.raised < 30) this.settled = true;
+    if (this.view.dynamicScale === 1) this.firstSlow = fps;
+    else if (this.view.dynamicScale <= 0.7 && Math.abs(fps - 30) < 1.5 && Math.abs(this.firstSlow - 30) < 1.5) {
+      // Half the pixels and still exactly 30: the browser is holding it there to save power, so blurring the picture gains nothing.
+      this.capped = true;
+      this.view.dynamicScale = 1;
+      this.view.resize(innerWidth, innerHeight);
+      return;
+    }
     if (this.view.dynamicScale > 0.7) { this.view.dynamicScale -= 0.15; this.view.resize(innerWidth, innerHeight); }
     else if (this.tier !== 'low') { this.tier = this.tier === 'high' ? 'medium' : 'low'; this.view.dynamicScale = 0.85; this.view.setTier(this.tier); }
   }
@@ -196,6 +218,12 @@ export class Game implements App {
   private begin(cfg: RunConfig): void {
     const w = new World({ ...cfg, assist: this.profile.value.settings.assistDamage });
     this.lastCfg = cfg;
+    // A new night is the moment to try more detail again: the change is hidden by the cut.
+    if (this.profile.value.settings.quality === 'auto' && this.tier !== this.pickTier(this.profile.value.settings) && !this.settled && this.view.dynamicScale === 1 && this.goodFrames >= 40) {
+      this.tier = this.pickTier(this.profile.value.settings);
+      this.view.setTier(this.tier);
+      this.raised = this.time;
+    }
     this.acc = 0; this.freeze = 0; this.slow = 0; this.lastPhase = 'play';
     this.wonOnce = false; this.cats = 0; this.recorded = false;
     this.input.release();
@@ -260,6 +288,19 @@ export class Game implements App {
     const p = structuredClone(this.profile.value);
     f(p);
     this.profile.value = p;
+    this.save();
+  }
+  /**
+   * Writes the save. A night still going counts as it stands once it is won, or when the page is being put away,
+   * so closing the tab never costs you a win. Finishing the night normally writes over that with the final figures.
+   */
+  private save(leaving = false): void {
+    const w = this.world.value;
+    let p = this.profile.value;
+    if (w && !this.recorded && (this.wonOnce || (leaving && w.time > 20))) {
+      p = structuredClone(p);
+      recordRun(p, w, this.wonOnce, this.cats, Date.now());
+    }
     this.canSave.value = saveProfile(p);
   }
   buy(id: ShopId): boolean {
@@ -292,12 +333,16 @@ export class Game implements App {
       // A key does one thing. Taking it from another action leaves that action its other key, or this one's old key.
       const k = p.settings.keys;
       const old = k[action][0] ?? code;
+      const usual = defaultSettings().keys;
+      k[action] = [code, ...k[action].slice(1).filter((c) => c !== code)];
       for (const a of Object.keys(k) as Action[]) {
         if (a === action || !k[a].includes(code)) continue;
         const rest = k[a].filter((c) => c !== code);
-        k[a] = rest.length ? rest : [old];
+        // Escape only ever pauses, so it is never handed on.
+        const taken = Object.values(k).flat();
+        const free = [old, ...usual[a], 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK'].find((c) => c !== 'Escape' && c !== code && (c === old || !taken.includes(c)));
+        k[a] = rest.length ? rest : [free ?? 'KeyL'];
       }
-      k[action] = [code, ...k[action].slice(1).filter((c) => c !== code)];
     });
   }
   exportSave(): string {

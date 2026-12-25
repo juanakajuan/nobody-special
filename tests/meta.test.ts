@@ -26,6 +26,12 @@ describe('saves', () => {
     p.wages = 1234; p.cats = 2; p.mastery.cat = 900; p.beaten.pier = 4; p.settings.master = 0.3;
     expect(importCode(exportCode(p))).toEqual(p);
   });
+  it('keep the dates of past nights', () => {
+    const p = newProfile();
+    const now = Date.UTC(2026, 11, 25, 12);
+    recordRun(p, new World(runConfig(p, 'courier', 'lantern', 0, 1)), false, 0, now);
+    expect(importCode(exportCode(p))?.history[0]?.at).toBe(now);
+  });
   it('survive nonsense', () => {
     for (const bad of [null, 3, 'x', [], {}, { settings: 5, shop: { dumbbells: 1e9, nope: 2 }, wages: -5, history: [1, {}, null], seen: [], beaten: { lantern: 'x' }, daily: { bad: 1 } }]) {
       const p = parseProfile(bad);
@@ -52,6 +58,15 @@ describe('a finished run', () => {
     expect(topRank(p, 'lantern')).toBe(1);
     expect(p.history).toHaveLength(1);
     expect(recordRun(p, w, true, 0, 0).milestones).not.toContain('dawn1');
+  });
+  it('counts a daily shift for the day it began, and an early clean spell even after a later hit', () => {
+    const p = newProfile();
+    const start = Date.UTC(2026, 0, 2, 12);
+    const w = new World(dailyConfig(start));
+    w.time = 600; w.tally.taken = 9; w.tally.firstHurt = 400;
+    expect(recordRun(p, w, false, 0, start).milestones).toContain('untouched');
+    recordRun(p, w, false, 0, start + 864e5);
+    expect(Object.keys(p.daily)).toHaveLength(1);
   });
   it('does not let the daily shift unlock ranks', () => {
     const p = newProfile();

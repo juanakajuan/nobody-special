@@ -3,6 +3,7 @@ import { play } from '../tools/bot';
 import { FAVOUR_IDS } from '../src/sim/data/favours';
 import { GEAR } from '../src/sim/data/gear';
 import { levelText, paramsAt, POWER_MAX, POWERS } from '../src/sim/data/powers';
+import { rankMods } from '../src/sim/data/ranks';
 import { CELL, PROPS, propsInCell, STAGES, type PropPlacement } from '../src/sim/data/stages';
 import { ENEMY_IDS, GEAR_IDS, HERO_IDS, POWER_IDS, STAGE_IDS, type PowerId } from '../src/sim/types';
 import { clockText, STEP, World, type RunConfig } from '../src/sim/world';
@@ -43,8 +44,10 @@ describe('a night', () => {
     expect(w.tally.bossKills).toBe(3);
     expect(clockText(w.clock)).toBe('6:00 am');
     w.goEndless();
-    run(w, 30);
+    expect(w.atWin?.bossKills).toBe(3);
+    run(w, 200);
     expect(w.clock).toBeGreaterThan(900);
+    expect(w.tally.bossKills).toBeGreaterThanOrEqual(4);
   });
   it.each(HERO_IDS)('starts %s in every district without broken numbers', (hero) => {
     for (const stage of STAGE_IDS) {
@@ -150,12 +153,44 @@ describe('choices', () => {
     expect(w.banish(0)).toBe(true);
     for (let k = 0; k < 40; k++) { w.rerolls = 1; w.reroll(); expect(w.draft.some((d) => 'id' in d && d.id === c.id)).toBe(false); }
   });
+  it('banishes further levels of something already owned', () => {
+    const w = new World(cfg({ meta: { banishes: 5 } }));
+    w.banished.add('riposte');
+    const own = w.powers[0]!.id;
+    w.banished.add(own);
+    for (let k = 0; k < 30; k++) {
+      w.gainXp(w.hero.xpNext + 1);
+      for (let i = 0; i < 400 && w.phase !== 'draft'; i++) { if (w.phase === 'chest') w.closeChest(); if (w.phase === 'favour') w.chooseFavour(0); w.step(idle); w.events.length = 0; }
+      if (w.phase !== 'draft') break;
+      expect(w.draft.some((d) => 'id' in d && d.id === own)).toBe(false);
+      w.choose(0);
+    }
+  });
   it('survives every favour at once', () => {
     const w = new World(cfg({ meta: { maxHp: 1e6 } }));
     for (const f of FAVOUR_IDS) w.addFavour(f);
     run(w, 90, { mx: 0.6, my: 0.2, mask: false });
     expect(w.tally.kills).toBeGreaterThan(20);
     expect(Number.isFinite(w.hero.hp)).toBe(true);
+  });
+});
+
+describe('a crowded street', () => {
+  it('never loses experience, and always has room for a boss', () => {
+    const w = new World(cfg());
+    for (let k = 0; k < 3000; k++) w.addPickup('xp1', (k % 60) - 30, Math.floor(k / 60) - 25, 2);
+    w.addPickup('chest', 0, 0, 1);
+    let sum = 0;
+    for (let i = 0; i < w.pickups.n; i++) if (w.pickups.kind[i]! <= 2 && !w.pickups.dead[i]) sum += w.pickups.value[i]!;
+    expect(sum).toBe(6000);
+    while (w.spawnEnemy('bailiff', 10, 10) >= 0);
+    expect(w.spawnEnemy(w.stage.villain, 12, 0)).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('ranks', () => {
+  it('do what each line says on top of the ones before', () => {
+    for (const [r, k, by] of [[1, 'hp', 1.25], [3, 'dmg', 1.25], [5, 'hp', 1.2], [5, 'bossHp', 1.4 / 1.2], [10, 'hp', 1.5], [10, 'dmg', 1.3]] as const) expect(rankMods(r)[k] / rankMods(r - 1)[k]).toBeCloseTo(by);
   });
 });
 

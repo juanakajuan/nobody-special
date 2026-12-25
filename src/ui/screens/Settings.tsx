@@ -126,7 +126,7 @@ function SaveData() {
           onKeyDown={(e) => { if (e.code === 'Escape') e.currentTarget.blur(); e.stopPropagation(); }} />
         <div class="field-b"><Btn icon="export" onPress={() => void take()}>Export</Btn><Btn icon="import" onPress={bring} disabled={text.trim() === ''}>Import</Btn></div>
       </div>
-      <Row name="Start again" note="Erases wages, milestones, records and settings.">
+      <Row name="Start again" note="Erases wages, milestones and records. Settings stay.">
         <Btn kind={sure ? 'bad' : 'plain'} onPress={erase} sound={sure ? 'stamp' : 'click'}>{sure ? 'Yes, erase it all' : 'Erase save'}</Btn>
       </Row>
       <p class="said" role="status">{note}</p>
