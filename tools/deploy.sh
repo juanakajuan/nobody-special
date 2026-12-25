@@ -24,7 +24,7 @@ export HOST_FOR=cloudflare
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 commit=$(git rev-parse --short HEAD)
-npx cf deploy --tag "$commit" --message "Build $commit" | tee "$log" | grep -vE '^│  +(\+ /|Uploaded [0-9]+ of)'
+npx cf deploy --tag "$commit" --message "Build $commit" 2>&1 | tee "$log" | { grep -vE '^│  \+ /|assets$|kB' || true; }
 url=$(grep -m1 -oE 'https://nobody-special\.[a-z0-9.-]+\.workers\.dev' "$log" || true)
 [[ -n $url ]] || { echo 'Uploaded, but Cloudflare gave no address.'; exit 1; }
 
