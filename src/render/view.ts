@@ -11,7 +11,7 @@ import { FxView } from './fx';
 import { bossLook, type BossId } from './models/bosses';
 import { crowdLook } from './models/enemies';
 import { heroLook, type HeroLookKey } from './models/heroes';
-import { StageView } from './stage';
+import { StageView, TITLE_SPOT } from './stage';
 import { noFlash, UnitBatch, type UnitLook } from './units';
 
 export type Tier = 'low' | 'medium' | 'high';
@@ -51,7 +51,6 @@ export class GameView {
   private settings: Settings;
   /** 0 to 1. How far the scene has moved from the title framing to the play framing. */
   private zoom = 1;
-  titleShot = false;
   private face = Math.PI / 2;
   /** Multiplies the pixel ratio. Lowered automatically when frames run long. */
   dynamicScale = 1;
@@ -239,16 +238,20 @@ export class GameView {
     c.lookAt(this.look);
   }
 
-  /** The street behind the menus, with the chosen hero waiting in it. */
-  drawMenu(hero: HeroId, stage: StageId, masked: boolean, clock: number, dt: number, time: number, side: number): void {
+  /** The street behind the menus, with the chosen hero waiting in it. `title` leaves room for the logo and the door panel. */
+  drawMenu(hero: HeroId, stage: StageId, masked: boolean, clock: number, dt: number, time: number, title: boolean): void {
     this.setStage(stage);
     this.setHero(hero);
     atmosphere.uTime.value = time;
     for (const b of this.enemies.values()) { b.begin(); b.end(); }
-    const x = 0;
-    const z = 0;
+    const { x, z } = TITLE_SPOT[stage];
+    const portrait = this.width < this.height;
+    const small = portrait ? this.width < 700 : this.height < 500;
+    // Where the hero stands on the screen, as fractions of it, and how far the camera is.
+    const [across, down, d] = portrait ? [0.5, 0.41, 13] : small ? [0.25, 0.68, 8.6] : [title ? 0.73 : 0.86, 0.55, 9.6];
     this.heroBatch?.begin(); this.coverBatch?.begin(); this.doubles?.begin();
-    (masked ? this.heroBatch : this.coverBatch)?.push(x, 0, z, 1.25 + Math.sin(time * 0.5) * 0.12, time * 0.2, 0.06 + Math.sin(time * 0.8) * 0.03, 0, 1);
+    // Behind a full-screen menu on a phone only a slice of them would show.
+    if (title || !small) (masked ? this.heroBatch : this.coverBatch)?.push(x, 0, z, 1.25 + Math.sin(time * 0.5) * 0.12, time * 0.2, 0.06 + Math.sin(time * 0.8) * 0.03, 0, 1);
     this.heroBatch?.end(); this.coverBatch?.end(); this.doubles?.end();
     atmosphere.uFogAt.value.set(x, z - 4, 19, 42);
     atmosphere.uLampAt.value[0]!.set(x + 0.6, z + 0.8, 7, 0.45);
@@ -256,17 +259,14 @@ export class GameView {
     atmosphere.uLampAt.value[1]!.w = 0;
     this.stage?.update(null, x, z, clock, dt);
     this.fx.group.visible = false;
-    const portrait = this.width < this.height;
-    const d = portrait ? 15 : 11.5;
-    const pitch = 0.42;
+    const pitch = 0.3;
     const c = this.camera;
-    // Hero stands to one side so the menu has room.
-    const shift = portrait ? 0 : side * (this.width / this.height) * 1.25;
-    const lift = portrait ? 1.9 : 0.95;
-    c.position.set(x - shift, lift + Math.sin(pitch) * d, z + Math.cos(pitch) * d);
-    c.lookAt(x - shift, lift, z);
+    c.position.set(x, 0.9 + Math.sin(pitch) * d, z + Math.cos(pitch) * d);
+    c.lookAt(x, 0.9, z);
+    c.setViewOffset(this.width, this.height, (0.5 - across) * this.width, (0.5 - down) * this.height, this.width, this.height);
     this.camDist = 0;
     this.renderer.render(this.scene, c);
+    c.clearViewOffset();
     this.fx.group.visible = true;
   }
   /** Compiles shaders and uploads geometry before the run starts, so the first wave does not stutter. */

@@ -129,7 +129,7 @@ export class Game implements App {
     const s = this.screen.value;
     const sel = this.selection.value;
     const masked = s === 'select' ? Math.floor(this.time / 4) % 2 === 0 : Math.floor(this.time / 7) % 2 === 1;
-    this.view.drawMenu(sel.hero, sel.stage, masked, 235, dt, this.time, s === 'title' ? 1 : 1);
+    this.view.drawMenu(sel.hero, sel.stage, masked, 235, dt, this.time, s === 'title');
     this.audio.frame(null, dt, false);
   };
 

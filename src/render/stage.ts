@@ -24,7 +24,7 @@ const DISTRICTS: Readonly<Record<StageId, District>> = { lantern: lanternRow, in
 
 /** Where the hero should stand on the title screen, so that its low camera sees more of the place than the ground. */
 export const TITLE_SPOT: Readonly<Record<StageId, { readonly x: number; readonly z: number }>> = {
-  lantern: { x: 0, z: -17 }, interchange: { x: -17, z: 6 }, towers: { x: 0, z: -36 }, pier: { x: -20, z: -19 },
+  lantern: { x: 5, z: -17 }, interchange: { x: -17, z: 6 }, towers: { x: 0, z: -36 }, pier: { x: -20, z: -19 },
 };
 
 /** Light thrown by a prop: distance along its nose (+x) and front (+z), reach, strength, colour. */
